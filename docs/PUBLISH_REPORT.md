@@ -2,7 +2,7 @@
 # Publish Report
 
 Venue: `moot-core`
-Source commit: `6fe29be84ff7ccdae2aaa0dcffb78ecada6076cb`
+Source commit: `4c8673c0330b79bc2163b704cee40bb61985b340`
 
 ## Loaded Packages
 
@@ -52,7 +52,6 @@ Removed internal/process comment lines:
 - `packages/libs/SubstrateLib/Tests/SubstrateLibConformanceTests/WireFormatConformanceTests.swift`: 1 line(s)
 - `packages/libs/SubstrateLib/Tests/SubstrateLibTests/SubstrateLibTelemetryTests.swift`: 1 line(s)
 - `packages/libs/SubstrateLib/Tests/SubstrateLibTests/VerbsTests.swift`: 1 line(s)
-- `packages/libs/SubstrateLib/rust/Cargo.toml`: 1 line(s)
 - `packages/libs/SubstrateLib/rust/src/substrate_lib_telemetry.rs`: 2 line(s)
 - `packages/libs/SubstrateLib/rust/src/verbs.rs`: 8 line(s)
 - `packages/libs/SubstrateML/Package.swift`: 1 line(s)
