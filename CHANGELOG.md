@@ -14,6 +14,32 @@
   - `packages/libs/SubstrateLib`
   - `packages/libs/EngramLib`
 
+## v1.1.0
+
+- Source commit: `79de0b6db03bcd8a1768e99dcab6fc20c44217d5` (2026-09-18T21:16:22-05:00)
+- Loaded packages:
+  - `packages/libs/MootProductIdentity`
+  - `packages/libs/IntellectusLib`
+  - `packages/libs/SubstrateTypes`
+  - `packages/libs/SubstrateKernel`
+  - `packages/libs/SubstrateML`
+  - `packages/libs/ContextDistillLib`
+  - `packages/libs/SubstrateLib`
+  - `packages/libs/EngramLib`
+
+## v1.1.0
+
+- Source commit: `79de0b6db03bcd8a1768e99dcab6fc20c44217d5` (2026-09-18T21:16:22-05:00)
+- Loaded packages:
+  - `packages/libs/MootProductIdentity`
+  - `packages/libs/IntellectusLib`
+  - `packages/libs/SubstrateTypes`
+  - `packages/libs/SubstrateKernel`
+  - `packages/libs/SubstrateML`
+  - `packages/libs/ContextDistillLib`
+  - `packages/libs/SubstrateLib`
+  - `packages/libs/EngramLib`
+
 ## v1.0.32
 
 - Source commit: `6fe29be84ff7ccdae2aaa0dcffb78ecada6076cb` (2026-07-15T02:11:28-05:00)
