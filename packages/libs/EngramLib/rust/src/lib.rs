@@ -46,6 +46,8 @@ use substrate_kernel::kernel::{PortableKernel, SubstrateKernel};
 pub type Engram = Fingerprint256;
 
 mod matchx;
+pub mod morton_key;
+pub use morton_key::{chest_placement, KeyRange, MortonKey};
 pub use matchx::Match;
 
 /// EngramLib free functions. Stateless. Thread-safe.
@@ -58,6 +60,18 @@ impl EngramLib {
     pub fn distance(a: &Engram, b: &Engram) -> u32 {
         kernel().hamming_distance_256(a, b)
     }
+
+/// Batch Jaccard similarities of `probe` against `candidates` (W2.5
+/// Track M1). Delegates set arithmetic to `substrate_types::jaccard`
+/// (zip4 AND/OR + popcount — the same conformance-gated primitives
+/// Hamming uses; scalar is the oracle). Twin of Swift
+/// `EngramLib.jaccardSimilarities(probe:candidates:)`.
+pub fn jaccard_similarities(probe: &Engram, candidates: &[Engram]) -> Vec<f64> {
+    candidates
+        .iter()
+        .map(|c| substrate_types::jaccard::similarity(probe, c))
+        .collect()
+}
 
     /// Hamming distance from probe to every candidate. Returns a
     /// vector with the same length and indexing as `candidates`.

@@ -33,8 +33,8 @@ import PackageDescription
 let package = Package(
     name: "SubstrateML",
     platforms: [
-        .macOS(.v26),
-        .iOS(.v26),
+        .macOS("27.0"),
+        .iOS("27.0"),
     ],
     products: [
         .library(
@@ -45,18 +45,19 @@ let package = Package(
     dependencies: [
         .package(path: "../SubstrateTypes"),
         .package(path: "../SubstrateKernel"),
+        .package(path: "../ContextDistillLib"),
         // IntellectusLib is the zero-dep telemetry leaf. Adding it here
         // lets the five VizGraph algorithms emit community.assignment,
         // centrality.score, nmf.factor, anomaly.flag, and edge.decayed_weight
         // signals when monitoring is enabled.
-        // Authority: DECISION_LIFT_PACKAGE_SWIFT_RULE_2026-05-28.
+        // Authority: in-repository dependency direction.
         // Layering: IntellectusLib has zero repo deps (std only);
         .package(path: "../IntellectusLib"),
     ],
     targets: [
         .target(
             name: "SubstrateML",
-            dependencies: ["SubstrateTypes", "SubstrateKernel", "IntellectusLib"],
+            dependencies: ["SubstrateTypes", "SubstrateKernel", "IntellectusLib", "ContextDistillLib"],
             path: "Sources/SubstrateML"
         ),
         .testTarget(

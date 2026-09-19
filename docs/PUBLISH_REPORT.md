@@ -2,14 +2,16 @@
 # Publish Report
 
 Venue: `moot-core`
-Source commit: `6fe29be84ff7ccdae2aaa0dcffb78ecada6076cb`
+Source commit: `79de0b6db03bcd8a1768e99dcab6fc20c44217d5`
 
 ## Loaded Packages
 
+- `packages/libs/MootProductIdentity`
 - `packages/libs/IntellectusLib`
 - `packages/libs/SubstrateTypes`
 - `packages/libs/SubstrateKernel`
 - `packages/libs/SubstrateML`
+- `packages/libs/ContextDistillLib`
 - `packages/libs/SubstrateLib`
 - `packages/libs/EngramLib`
 
@@ -30,6 +32,9 @@ Removed internal audit files:
 
 Removed internal/process comment lines:
 
+- `packages/libs/ContextDistillLib/Sources/ContextDistillLib/ContextDistiller.swift`: 1 line(s)
+- `packages/libs/ContextDistillLib/rust/src/converter.rs`: 1 line(s)
+- `packages/libs/ContextDistillLib/rust/src/terms.rs`: 1 line(s)
 - `packages/libs/EngramLib/README.md`: 2 line(s)
 - `packages/libs/EngramLib/Sources/EngramLib/EngramLib.swift`: 1 line(s)
 - `packages/libs/EngramLib/rust/src/lib.rs`: 1 line(s)
@@ -42,8 +47,11 @@ Removed internal/process comment lines:
 - `packages/libs/IntellectusLib/rust/src/sample.rs`: 6 line(s)
 - `packages/libs/IntellectusLib/rust/src/window.rs`: 3 line(s)
 - `packages/libs/IntellectusLib/rust/tests/intellectus_lib_tests.rs`: 1 line(s)
+- `packages/libs/MootProductIdentity/Sources/MootProductIdentity/MootProductIdentity.swift`: 1 line(s)
+- `packages/libs/MootProductIdentity/rust/src/lib.rs`: 2 line(s)
 - `packages/libs/SubstrateKernel/Sources/SubstrateKernel/PortableKernel.swift`: 2 line(s)
 - `packages/libs/SubstrateKernel/Tests/SubstrateKernelTests/KernelTelemetryTests.swift`: 2 line(s)
+- `packages/libs/SubstrateKernel/rust/src/int8_vec.rs`: 3 line(s)
 - `packages/libs/SubstrateKernel/rust/src/kernel.rs`: 1 line(s)
 - `packages/libs/SubstrateLib/Package.swift`: 1 line(s)
 - `packages/libs/SubstrateLib/Sources/SubstrateLib/AuditGate.swift`: 1 line(s)
@@ -52,14 +60,13 @@ Removed internal/process comment lines:
 - `packages/libs/SubstrateLib/Tests/SubstrateLibConformanceTests/WireFormatConformanceTests.swift`: 1 line(s)
 - `packages/libs/SubstrateLib/Tests/SubstrateLibTests/SubstrateLibTelemetryTests.swift`: 1 line(s)
 - `packages/libs/SubstrateLib/Tests/SubstrateLibTests/VerbsTests.swift`: 1 line(s)
-- `packages/libs/SubstrateLib/rust/Cargo.toml`: 1 line(s)
 - `packages/libs/SubstrateLib/rust/src/substrate_lib_telemetry.rs`: 2 line(s)
 - `packages/libs/SubstrateLib/rust/src/verbs.rs`: 8 line(s)
 - `packages/libs/SubstrateML/Package.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/AnomalyDetection.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/AssociationRuleMining.swift`: 2 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/ConceptImplications.swift`: 1 line(s)
-- `packages/libs/SubstrateML/Sources/SubstrateML/ConflictCue.swift`: 4 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/ConflictCue.swift`: 6 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/DistillationPipeline.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/DistillationScorer.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/FeatureExtractors.swift`: 4 line(s)
@@ -72,14 +79,15 @@ Removed internal/process comment lines:
 - `packages/libs/SubstrateML/Sources/SubstrateML/TemporalCausalityFold.swift`: 4 line(s)
 - `packages/libs/SubstrateML/Tests/SubstrateMLTests/AssociationRuleMiningTests.swift`: 2 line(s)
 - `packages/libs/SubstrateML/Tests/SubstrateMLTests/CommunityDetectionTests.swift`: 2 line(s)
-- `packages/libs/SubstrateML/Tests/SubstrateMLTests/ConflictCueTests.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Tests/SubstrateMLTests/ConflictCueTests.swift`: 3 line(s)
+- `packages/libs/SubstrateML/Tests/SubstrateMLTests/ConflictProjectionOverflowTests.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Tests/SubstrateMLTests/DeltaFeatureExtractorTests.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Tests/SubstrateMLTests/FeatureExtractorsTests.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Tests/SubstrateMLTests/GlobalTestLock.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Tests/SubstrateMLTests/SamplingTests.swift`: 1 line(s)
 - `packages/libs/SubstrateML/rust/src/apriori_mining.rs`: 3 line(s)
 - `packages/libs/SubstrateML/rust/src/association_rule_mining.rs`: 5 line(s)
-- `packages/libs/SubstrateML/rust/src/conflict_cue.rs`: 9 line(s)
+- `packages/libs/SubstrateML/rust/src/conflict_cue.rs`: 21 line(s)
 - `packages/libs/SubstrateML/rust/src/delta_feature_extractor.rs`: 3 line(s)
 - `packages/libs/SubstrateML/rust/src/distillation_pipeline.rs`: 4 line(s)
 - `packages/libs/SubstrateML/rust/src/distillation_scorer.rs`: 7 line(s)
@@ -89,8 +97,10 @@ Removed internal/process comment lines:
 - `packages/libs/SubstrateML/rust/src/row_attribute_view.rs`: 4 line(s)
 - `packages/libs/SubstrateML/rust/src/sampling.rs`: 4 line(s)
 - `packages/libs/SubstrateML/rust/src/shingle_similarity.rs`: 1 line(s)
-- `packages/libs/SubstrateML/rust/src/temporal_causality_fold.rs`: 2 line(s)
+- `packages/libs/SubstrateML/rust/src/temporal_causality_fold.rs`: 3 line(s)
 - `packages/libs/SubstrateML/rust/src/tier_query.rs`: 5 line(s)
+- `packages/libs/SubstrateML/rust/src/token_compaction.rs`: 5 line(s)
+- `packages/libs/SubstrateML/rust/tests/conflict_projection_overflow.rs`: 1 line(s)
 - `packages/libs/SubstrateML/rust/tests/viz_graph_signals_tests.rs`: 2 line(s)
 - `packages/libs/SubstrateTypes/Sources/SubstrateTypes/BlockMask.swift`: 1 line(s)
 - `packages/libs/SubstrateTypes/Sources/SubstrateTypes/CountVector256.swift`: 1 line(s)

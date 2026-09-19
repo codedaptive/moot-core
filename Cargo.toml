@@ -2,8 +2,10 @@
 [workspace]
 resolver = "2"
 members = [
+    "packages/libs/ContextDistillLib/rust",
     "packages/libs/EngramLib/rust",
     "packages/libs/IntellectusLib/rust",
+    "packages/libs/MootProductIdentity/rust",
     "packages/libs/SubstrateKernel/rust",
     "packages/libs/SubstrateLib/rust",
     "packages/libs/SubstrateML/rust",

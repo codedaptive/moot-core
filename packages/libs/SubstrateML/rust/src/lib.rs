@@ -1,5 +1,5 @@
 //! substrate-ml — Layer 3 of the three-package SubstrateLib split
-//! per DECISION_SUBSTRATELIB_PRESHIP_REFACTOR_2026-05-28.md §6.
+//! per the four-package substrate layout.
 //!
 //! ML-flavored math primitives — learning, graph algorithms,
 //! feature extraction. Consumed exclusively by reasoning-layer
@@ -9,6 +9,8 @@
 #![allow(clippy::too_many_arguments)]
 
 pub mod anomaly;
+pub mod cohesion_roster;
+pub mod content_fingerprint;
 pub mod apriori_mining;
 pub mod association_rule_mining;
 pub mod formal_concept_analysis;
@@ -18,6 +20,8 @@ pub mod calibration;
 pub mod community_detection;
 pub mod composite_distance;
 pub mod conflict_cue;
+pub mod conflict_projection;
+pub mod meeting_decision_extractor;
 pub mod eigenvalue_centrality;
 pub mod feature_extractors;
 pub mod fft;
@@ -53,7 +57,7 @@ pub mod temporal_causality_fold;
 // algorithms. Parity with Swift's VizGraphSignals.swift.
 pub mod viz_graph_signals;
 
-// ADR-010 Decision B: deterministic one-sided Jacobi SVD.
+// deterministic one-sided Jacobi SVD.
 // General math primitive for SubstrateML; consumed by CorpusKit's
 // LsaProvider for LSA distributional embeddings. No platform SVD.
 pub mod svd;
@@ -74,5 +78,10 @@ pub mod distillation_scorer;
 // DISTILLATION_MATH_SSA.md §2–6, and DISTILLATION_MATH_DIFFUSION.md.
 // Rust port of DistillationPipeline.swift (Ds4). Parity to be verified in Dp1.
 pub mod distillation_pipeline;
+
+// The §7.6 token-compaction transform + §6 token estimator
+// (SPEC_DISTILLATION_STORAGE). Rust twin of TokenCompaction.swift;
+// bit-identical output required (token_compaction_conformance.rs).
+pub mod token_compaction;
 
 pub const VERSION: &str = "1.0.0-skeleton";

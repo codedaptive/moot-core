@@ -3,26 +3,43 @@
 
 This venue contains package source loaded by the public-library publisher.
 
-- Venue release: `v1.0.32`
+- Venue release: `v1.1.0`
 - Canonical source repository: `mootx01-ee`
-- Canonical source commit: `6fe29be84ff7ccdae2aaa0dcffb78ecada6076cb`
-- Source snapshot date: `2026-07-15T02:11:28-05:00`
+- Canonical source commit: `79de0b6db03bcd8a1768e99dcab6fc20c44217d5`
+- Source snapshot date: `2026-09-18T21:16:22-05:00`
 - Publisher: `scripts/lib_publish/publish-libraries.py`
 - Venue license: Apache-2.0, subject to any exception recorded in
   [`LICENSES_THIRD_PARTY.md`](LICENSES_THIRD_PARTY.md)
 
 ## Loaded packages
 
+- `packages/libs/MootProductIdentity`
 - `packages/libs/IntellectusLib`
 - `packages/libs/SubstrateTypes`
 - `packages/libs/SubstrateKernel`
 - `packages/libs/SubstrateML`
+- `packages/libs/ContextDistillLib`
 - `packages/libs/SubstrateLib`
 - `packages/libs/EngramLib`
 
 ## Bundled and generated data inventory
 
-No runtime data artifacts or separate test-vector data files were detected in the loaded packages. Their executable source and source-based tests remain covered by the canonical commit above.
+| Artifact | Role | SHA-256 |
+|---|---|---|
+| [`packages/libs/MootProductIdentity/Fixtures/product_identity.json`](../packages/libs/MootProductIdentity/Fixtures/product_identity.json) | test/conformance vector | `134a3677746dc7a444d672a97de0d1cfd5a548cfce8bbe915f6570caea6bba65` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/atoms-fixture-v22.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/atoms-fixture-v22.json) | test/conformance vector | `5e6684eb0f6f96c39d7bc3588ad080d31032a0c692d6462b85488582fa2ae9a2` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/blind200-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/blind200-intent-span-v22.jsonl) | test/conformance vector | `282a459860937e271444ac146024373d1aec0ccb0ec394ed5d4e0b843a9ea38b` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/complete-form-v6.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/complete-form-v6.json) | test/conformance vector | `015c67b85e964985c01c0a301be6f0555f33cf644c4faf35be8a4592d8765d75` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/debug7-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/debug7-intent-span-v22.jsonl) | test/conformance vector | `7f8185654c876ac2e78ff309e3732571657894cd6a26b615f9274bf294849ba6` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/debug7-intent-span-v23-attributed.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/debug7-intent-span-v23-attributed.jsonl) | test/conformance vector | `e803948ea7fe25a4ff5fba23c03a17fa1054ecd6359ee425fbb76a4d5622dbbe` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/locomo-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/locomo-intent-span-v22.jsonl) | test/conformance vector | `f98c3ecf26ae930e460f13a07ee740721ef18ebc67af6a2a7ce6ab3a376608ac` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/locomo-intent-span-v23-attributed.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/locomo-intent-span-v23-attributed.jsonl) | test/conformance vector | `85b253ddb5a187542948e6ef29f883138cc085c090cd1f3a58b2b3b9d23b07a2` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/reference-expansion-limits.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/reference-expansion-limits.json) | test/conformance vector | `4eeb05025037fcbcdf5c961d032ce306c7cb9596bf3b8aa091014347d03489f9` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/sample30-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/sample30-intent-span-v22.jsonl) | test/conformance vector | `8dbb3e16ee29406c10b5a1cd235ddf2f781e8c1f5cf4c008b5b5ccbb324dd334` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/sample30-intent-span-v23-attributed.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/sample30-intent-span-v23-attributed.jsonl) | test/conformance vector | `1b3cfcf4075387a5a26855c461b814942513eafdef0375f94ae962bcda69ecc1` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/scanner-vectors-v22.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/scanner-vectors-v22.json) | test/conformance vector | `94566588725fa8320201c59946a40dfaaf4f67a4da30293742cfb8690ed38f5e` |
+
+No runtime/package resources are present. The listed artifacts are test and conformance vectors; they are not user data or model weights.
 
 Inventoried artifacts are copied from the canonical source snapshot rather than
 fetched during publication. Their SHA-256 values make the published bytes

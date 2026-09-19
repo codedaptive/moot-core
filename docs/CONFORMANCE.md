@@ -2,7 +2,7 @@
 # Conformance
 
 This document records the executable conformance surface shipped in
-`moot-core` `v1.0.32`, generated from canonical source commit `6fe29be84ff7ccdae2aaa0dcffb78ecada6076cb`.
+`moot-core` `v1.1.0`, generated from canonical source commit `79de0b6db03bcd8a1768e99dcab6fc20c44217d5`.
 It replaces the venue-bootstrap placeholder; package source is loaded.
 
 ## Release gates
@@ -22,17 +22,21 @@ its loaded packages pass; this inventory does not stand in for their output.
 
 | Package | Swift test sources | Rust test sources | Named conformance/vector evidence |
 |---|---:|---:|---:|
+| `MootProductIdentity` | 3 | 2 | 1 |
 | `IntellectusLib` | 1 | 1 | 0 |
-| `SubstrateTypes` | 30 | 0 | 0 |
-| `SubstrateKernel` | 10 | 2 | 1 |
-| `SubstrateML` | 54 | 3 | 2 |
+| `SubstrateTypes` | 31 | 0 | 0 |
+| `SubstrateKernel` | 11 | 2 | 1 |
+| `SubstrateML` | 62 | 8 | 4 |
+| `ContextDistillLib` | 10 | 10 | 7 |
 | `SubstrateLib` | 15 | 5 | 6 |
 | `EngramLib` | 2 | 1 | 0 |
 
 ## Named agreement evidence
 
+- **`MootProductIdentity`:** [`packages/libs/MootProductIdentity/Fixtures/product_identity.json`](../packages/libs/MootProductIdentity/Fixtures/product_identity.json)
 - **`SubstrateKernel`:** [`packages/libs/SubstrateKernel/rust/tests/avx512_hamming_conformance.rs`](../packages/libs/SubstrateKernel/rust/tests/avx512_hamming_conformance.rs)
-- **`SubstrateML`:** [`packages/libs/SubstrateML/Tests/SubstrateMLTests/DistillationConformanceTests.swift`](../packages/libs/SubstrateML/Tests/SubstrateMLTests/DistillationConformanceTests.swift), [`packages/libs/SubstrateML/rust/tests/distillation_conformance.rs`](../packages/libs/SubstrateML/rust/tests/distillation_conformance.rs)
+- **`SubstrateML`:** [`packages/libs/SubstrateML/Tests/SubstrateMLTests/DistillationConformanceTests.swift`](../packages/libs/SubstrateML/Tests/SubstrateMLTests/DistillationConformanceTests.swift), [`packages/libs/SubstrateML/Tests/SubstrateMLTests/TokenCompactionConformanceTests.swift`](../packages/libs/SubstrateML/Tests/SubstrateMLTests/TokenCompactionConformanceTests.swift), [`packages/libs/SubstrateML/rust/tests/distillation_conformance.rs`](../packages/libs/SubstrateML/rust/tests/distillation_conformance.rs), [`packages/libs/SubstrateML/rust/tests/token_compaction_conformance.rs`](../packages/libs/SubstrateML/rust/tests/token_compaction_conformance.rs)
+- **`ContextDistillLib`:** [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/ConformanceTests.swift`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/ConformanceTests.swift), [`packages/libs/ContextDistillLib/rust/tests/atoms_conformance.rs`](../packages/libs/ContextDistillLib/rust/tests/atoms_conformance.rs), [`packages/libs/ContextDistillLib/rust/tests/complete_content_conformance.rs`](../packages/libs/ContextDistillLib/rust/tests/complete_content_conformance.rs), [`packages/libs/ContextDistillLib/rust/tests/conformance.rs`](../packages/libs/ContextDistillLib/rust/tests/conformance.rs), [`packages/libs/ContextDistillLib/rust/tests/scanner_conformance.rs`](../packages/libs/ContextDistillLib/rust/tests/scanner_conformance.rs), [`packages/libs/ContextDistillLib/rust/tests/selection_conformance.rs`](../packages/libs/ContextDistillLib/rust/tests/selection_conformance.rs), [`packages/libs/ContextDistillLib/rust/tests/v23_attributed_conformance.rs`](../packages/libs/ContextDistillLib/rust/tests/v23_attributed_conformance.rs)
 - **`SubstrateLib`:** [`packages/libs/SubstrateLib/Tests/SubstrateLibConformanceTests/BitmapFieldConstantsConformanceTests.swift`](../packages/libs/SubstrateLib/Tests/SubstrateLibConformanceTests/BitmapFieldConstantsConformanceTests.swift), [`packages/libs/SubstrateLib/Tests/SubstrateLibConformanceTests/SubstrateLibConformanceTests.swift`](../packages/libs/SubstrateLib/Tests/SubstrateLibConformanceTests/SubstrateLibConformanceTests.swift), [`packages/libs/SubstrateLib/Tests/SubstrateLibConformanceTests/WireFormatConformanceTests.swift`](../packages/libs/SubstrateLib/Tests/SubstrateLibConformanceTests/WireFormatConformanceTests.swift), [`packages/libs/SubstrateLib/rust/tests/bitmap_field_constants_conformance.rs`](../packages/libs/SubstrateLib/rust/tests/bitmap_field_constants_conformance.rs), [`packages/libs/SubstrateLib/rust/tests/float_simhash_swift_conformance.rs`](../packages/libs/SubstrateLib/rust/tests/float_simhash_swift_conformance.rs), [`packages/libs/SubstrateLib/rust/tests/wire_format_conformance.rs`](../packages/libs/SubstrateLib/rust/tests/wire_format_conformance.rs)
 
 Some packages use shared vectors for byte-for-byte agreement. Others use
