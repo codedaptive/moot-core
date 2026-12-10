@@ -1,5 +1,7 @@
 [package]
 name = "substrate-ml"
+# autotests is off so no file becomes its own program: tests/main.rs includes them all.
+autotests = false
 version = "1.0.0-skeleton"
 edition = "2021"
 rust-version = "1.75"
@@ -11,9 +13,14 @@ publish = false
 name = "substrate_ml"
 path = "src/lib.rs"
 
+[[test]]
+name = "main"
+path = "tests/main.rs"
+
 [dependencies]
 substrate-types  = { path = "../../SubstrateTypes/rust" }
 substrate-kernel = { path = "../../SubstrateKernel/rust" }
+context-distill-lib = { path = "../../ContextDistillLib/rust" }
 # intellectus-lib is the zero-dep telemetry leaf. Adding it here lets the
 # five VizGraph algorithms emit community.assignment, centrality.score,
 # nmf.factor, anomaly.flag, and edge.decayed_weight signals when monitoring

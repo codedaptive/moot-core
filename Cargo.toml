@@ -2,8 +2,10 @@
 [workspace]
 resolver = "2"
 members = [
+    "packages/libs/ContextDistillLib/rust",
     "packages/libs/EngramLib/rust",
     "packages/libs/IntellectusLib/rust",
+    "packages/libs/MootProductIdentity/rust",
     "packages/libs/SubstrateKernel/rust",
     "packages/libs/SubstrateLib/rust",
     "packages/libs/SubstrateML/rust",
@@ -14,3 +16,6 @@ members = [
 edition = "2021"
 license = "Apache-2.0"
 repository = "https://github.com/codedaptive/moot-core"
+
+[workspace.dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }

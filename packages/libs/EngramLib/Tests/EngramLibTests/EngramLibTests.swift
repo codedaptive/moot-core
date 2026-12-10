@@ -1,11 +1,14 @@
 // EngramLibTests.swift
 //
 // swift-testing suite for the EngramLib-type API: distance,
-// distances, findNearest, findWithin, union, and Session. Mirrors
-// the Rust behavior set in rust/tests/engram_lib_tests.rs. Match-type
-// coverage lives in the peer suite MatchTests.swift.
+// distances, findNearest, findWithin, jaccardSimilarities and union.
+// Session coverage lives in EngramLib+SessionTests.swift and the chest
+// placement key in ChestPlacementTests.swift and MortonKeyTests.swift
+// (extensions of this suite). Match-type coverage lives in the peer
+// suite MatchTests.swift.
 
 import Testing
+import SubstrateTypes
 @testable import EngramLib
 
 @Suite("EngramLib API")
@@ -67,7 +70,7 @@ struct EngramLibTests {
         #expect(EngramLib.findNearest(probe: probe, in: estate, k: -1) == [])
     }
 
-    @Test("findNearest clamps k to candidate count")
+    @Test("k greater than n returns all candidates")
     func findNearestKGreaterThanN() {
         let probe = Engram.zero
         let estate = [
@@ -75,7 +78,7 @@ struct EngramLibTests {
             Engram(blocks: 3, 0, 0, 0),
         ]
         let result = EngramLib.findNearest(probe: probe, in: estate, k: 10)
-        #expect(result.count == 2)
+        #expect(result == [Match(index: 0, distance: 1), Match(index: 1, distance: 2)])
     }
 
     @Test("findNearest orders by ascending distance")
@@ -136,6 +139,20 @@ struct EngramLibTests {
         #expect(result.map { $0.distance } == [1, 2])
     }
 
+    @Test("findWithin breaks distance ties by ascending index")
+    func findWithinTieBreakByIndex() {
+        let estate = [
+            Engram(blocks: 0b1111, 0, 0, 0),
+            Engram(blocks: 0b10, 0, 0, 0),
+            Engram(blocks: 0b1, 0, 0, 0),
+            Engram(blocks: 0b100, 0, 0, 0),
+            Engram(blocks: 0b11, 0, 0, 0),
+        ]
+        let result = EngramLib.findWithin(probe: .zero, in: estate, maxDistance: 2)
+        #expect(result.map { $0.index } == [1, 2, 3, 4])
+        #expect(result.map { $0.distance } == [1, 1, 1, 2])
+    }
+
     @Test("findWithin over empty candidates is empty")
     func findWithinEmpty() {
         #expect(
@@ -145,9 +162,8 @@ struct EngramLibTests {
 
     @Test("findWithin with negative maxDistance is empty")
     func findWithinNegativeMax() {
-        // Swift-only extra coverage: Rust find_within takes u32, so a
-        // negative maxDistance is structurally impossible there. The
-        // Swift guard (maxDistance >= 0) is the peer behavior.
+        // A negative maxDistance returns no matches: the guard in findWithin
+        // (maxDistance >= 0) rejects it before any distance is computed.
         let probe = Engram.zero
         let estate = [Engram(blocks: 1, 0, 0, 0)]
         #expect(
@@ -167,6 +183,11 @@ struct EngramLibTests {
         let b = Engram(blocks: 0b0101, 0, 0, 0)
         let result = EngramLib.union(a, b)
         #expect(result.block0 == 0b1111)
+
+        // Distinct bits in every block expose dropped or mixed-up blocks.
+        #expect(EngramLib.union(Engram(blocks: 1, 2, 4, 8),
+                                Engram(blocks: 16, 32, 64, 128))
+                == Engram(blocks: 17, 34, 68, 136))
     }
 
     @Test("union over many engrams ORs all bits")
@@ -180,17 +201,63 @@ struct EngramLibTests {
         #expect(EngramLib.union(engrams).block0 == 0b1111)
     }
 
-    // MARK: - Session
+    // MARK: - Jaccard similarity (SubstrateTypes.Jaccard; the batch path skips the kernel)
 
-    @Test("session results match the stateless API")
-    func sessionMatchesStateless() {
-        let probe = Engram(blocks: 0xDEAD_BEEF, 0, 0, 0)
-        let estate = (0..<100).map { i in
-            Engram(blocks: UInt64(i) &* 0xABCD, UInt64(i), 0, 0)
+    @Test("jaccard: identical non-empty engrams are 1.0")
+    func jaccardIdentical() {
+        let a = Engram(blocks: 0b1011, 0, 0, UInt64.max)
+        #expect(EngramLib.jaccardSimilarities(probe: a, candidates: [a]) == [1.0])
+    }
+
+    @Test("jaccard: disjoint engrams are 0.0")
+    func jaccardDisjoint() {
+        let x = Engram(blocks: 0b1011, 0, 0, 0)
+        let y = Engram(blocks: 0b0100, 0, 1, 0)
+        #expect(EngramLib.jaccardSimilarities(probe: x, candidates: [y]) == [0.0])
+    }
+
+    @Test("jaccard: one shared bit out of a three-bit union is 1/3")
+    func jaccardOneThird() {
+        // Intersection {bit 1} has 1 bit; union {bits 0, 1, 2} has 3 bits.
+        let x = Engram(blocks: 0b011, 0, 0, 0)
+        let y = Engram(blocks: 0b110, 0, 0, 0)
+        #expect(EngramLib.jaccardSimilarities(probe: x, candidates: [y]) == [1.0 / 3.0])
+    }
+
+    @Test("jaccard: two all-zero engrams are 0.0, not 1.0 (empty-union convention)")
+    func jaccardEmptyUnion() {
+        #expect(EngramLib.jaccardSimilarities(probe: Engram.zero, candidates: [Engram.zero]) == [0.0])
+    }
+
+    @Test("jaccard: empty candidates give an empty result")
+    func jaccardEmptyCandidates() {
+        let x = Engram(blocks: 0b1, 0, 0, 0)
+        #expect(EngramLib.jaccardSimilarities(probe: x, candidates: []) == [])
+    }
+
+    @Test("jaccard: results come back in candidate order")
+    func jaccardCandidateOrder() {
+        let x = Engram(blocks: 0b011, 0, 0, 0)
+        let y = Engram(blocks: 0b110, 0, 0, 0)
+        let disjoint = Engram(blocks: 0b1000, 0, 0, 0)
+        #expect(EngramLib.jaccardSimilarities(probe: x, candidates: [x, disjoint, y])
+                == [1.0, 0.0, 1.0 / 3.0])
+    }
+
+    @Test("jaccard: batch result equals the per-pair SubstrateTypes similarity")
+    func jaccardBatchMatchesPair() {
+        let probe = Engram(blocks: 0xDEAD_BEEF, 0x00FF_00FF, 0, 0x8000_0000_0000_0001)
+        let candidates = [
+            Engram(blocks: 0b0110, 0, 0, 0),
+            Engram.zero,
+            Engram(blocks: .max, .max, .max, .max),
+            Engram(blocks: 0xF0F0, 0x0F0F, 1, 2),
+            Engram(blocks: 0b1, 0, 0, 0x8000_0000_0000_0001),
+        ]
+        let batch = EngramLib.jaccardSimilarities(probe: probe, candidates: candidates)
+        #expect(batch.count == candidates.count)
+        for i in 0..<candidates.count {
+            #expect(batch[i] == Jaccard.similarity(probe, candidates[i]))
         }
-        let stateless = EngramLib.findNearest(probe: probe, in: estate, k: 10)
-        let session = EngramLib.session()
-        let stateful = session.findNearest(probe: probe, in: estate, k: 10)
-        #expect(stateless == stateful)
     }
 }

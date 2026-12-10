@@ -1,215 +1,49 @@
 //! Deterministic pairwise text-conflict screen — the substrate-owned
 //! primitive behind the contradiction hunter (dreaming's content-driven
-//! phase and the `moot_hunt_contradictions` sweep). Rust mirror of
-//! `SubstrateML/ConflictCue.swift`; see that file's header for the full
-//! cue taxonomy, precision rationale, and tokenizer contract.
+//! phase and the `moot_hunt_contradictions` sweep).
 //!
-//! Three cues, checked strongest-first: `ValueDivergence` (same token
+//! Four cues, checked strongest-first: `ValueDivergence` (same token
 //! template differing only in digit-bearing positions),
 //! `NegationAsymmetry` (same claim, negation cue on exactly one side),
 //! `MarkerRevision` (revision/supersession marker over substantially
-//! similar content). Scores derive from the conformance-gated
-//! `shingle_similarity` plus integer ratios, so results are
-//! bit-identical across the Swift and Rust ports; the mirrored test
-//! vectors below pin both legs to the same (kind, score) outputs.
+//! similar content), and `WordExclusion` (shared leading anchor with
+//! word-valued digit-free divergent tails on both sides — reached only
+//! when the first three cues all declined, and structurally clamped
+//! below `STRONG_THRESHOLD` so it never auto-proposes). Scores derive
+//! from the conformance-gated `shingle_similarity` plus integer ratios,
+//! so results are bit-identical across implementations; the test vectors
+//! below pin the (kind, score) outputs.
+//!
+//! This root is over 150 lines only because of its inline tests.
 
+mod bigram_matches;
+mod conflict_cue_kind;
+mod conflict_cue_kind_impl;
+mod conflict_cue_result;
+mod evaluate;
+mod has_marker;
+mod lexicons;
+mod negation_count;
+mod strip_negation;
+mod thresholds;
+mod tokenize;
+
+pub use conflict_cue_kind::ConflictCueKind;
+pub use conflict_cue_result::ConflictCueResult;
+pub use evaluate::evaluate;
+pub use thresholds::{BORDERLINE_THRESHOLD, STRONG_THRESHOLD};
+pub(crate) use tokenize::tokenize;
+
+#[cfg(test)]
 use crate::shingle_similarity;
-
-/// The kind of lexical conflict evidence found between two strings.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ConflictCueKind {
-    /// Same token template, differing only in digit-bearing positions.
-    ValueDivergence,
-    /// Same content with a negation cue on exactly one side.
-    NegationAsymmetry,
-    /// Revision/supersession marker over substantially similar content.
-    MarkerRevision,
-    /// No conflict evidence.
-    None,
-}
-
-impl ConflictCueKind {
-    /// Wire-stable string form, matching Swift's raw values.
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            ConflictCueKind::ValueDivergence => "value_divergence",
-            ConflictCueKind::NegationAsymmetry => "negation_asymmetry",
-            ConflictCueKind::MarkerRevision => "marker_revision",
-            ConflictCueKind::None => "none",
-        }
-    }
-}
-
-/// Result of a pairwise conflict screen: the strongest cue found and a
-/// confidence score in [0, 1]. `None` always carries score 0.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct ConflictCueResult {
-    pub kind: ConflictCueKind,
-    pub score: f32,
-}
-
-/// Score at or above which a cue is STRONG evidence — the hunter
-/// auto-proposes a `contradicts` tunnel (lifecycle `Proposed`, still
-pub const STRONG_THRESHOLD: f32 = 0.70;
-
-/// Score at or above which (but below `STRONG_THRESHOLD`) a cue is
-/// BORDERLINE — surfaced for the BYOAI client to adjudicate, never
-pub const BORDERLINE_THRESHOLD: f32 = 0.45;
-
-/// (bare "no" deliberately excluded — too common in benign contexts).
-const NEGATION_TOKENS: &[&str] = &["not", "never", "without", "stopped", "cannot"];
-
-/// Negation cue bigrams (adjacent token pairs). Contractions split at
-/// `negationBigrams`.
-const NEGATION_BIGRAMS: &[&str] = &[
-    "isn t", "aren t", "wasn t", "weren t", "won t", "don t", "doesn t",
-    "didn t", "couldn t", "shouldn t", "wouldn t", "hasn t", "haven t",
-    "no longer",
-];
-
-const MARKER_TOKENS: &[&str] = &[
-    "deprecated", "superseded", "replaced", "obsolete", "reverted",
-    "cancelled", "canceled", "renamed", "retracted",
-];
-
-const MARKER_BIGRAMS: &[&str] = &["instead of", "moved to", "changed to", "switched to"];
-
-/// Tokenize per the mirrored contract: lowercase; maximal runs of
-/// [a-z0-9.]; trim leading/trailing '.'; drop empties.
-pub(crate) fn tokenize(s: &str) -> Vec<String> {
-    let mut tokens: Vec<String> = Vec::new();
-    let mut current = String::new();
-    for ch in s.to_lowercase().chars() {
-        if ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '.' {
-            current.push(ch);
-        } else if !current.is_empty() {
-            tokens.push(std::mem::take(&mut current));
-        }
-    }
-    if !current.is_empty() {
-        tokens.push(current);
-    }
-    tokens
-        .into_iter()
-        .filter_map(|raw| {
-            let t = raw.trim_matches('.');
-            if t.is_empty() { None } else { Some(t.to_string()) }
-        })
-        .collect()
-}
-
-fn bigram_matches(tokens: &[String], i: usize, set: &[&str]) -> bool {
-    i + 1 < tokens.len() && set.contains(&format!("{} {}", tokens[i], tokens[i + 1]).as_str())
-}
-
-/// Count negation cues (bigrams consume their tokens, matching Swift).
-fn negation_count(tokens: &[String]) -> usize {
-    let mut count = 0;
-    let mut i = 0;
-    while i < tokens.len() {
-        if bigram_matches(tokens, i, NEGATION_BIGRAMS) {
-            count += 1;
-            i += 2;
-            continue;
-        }
-        if NEGATION_TOKENS.contains(&tokens[i].as_str()) {
-            count += 1;
-        }
-        i += 1;
-    }
-    count
-}
-
-fn has_marker(tokens: &[String]) -> bool {
-    let mut i = 0;
-    while i < tokens.len() {
-        if bigram_matches(tokens, i, MARKER_BIGRAMS) {
-            return true;
-        }
-        if MARKER_TOKENS.contains(&tokens[i].as_str()) {
-            return true;
-        }
-        i += 1;
-    }
-    false
-}
-
-/// Remove negation cues so the underlying-claim similarity is measured
-/// without the negation depressing the overlap it evidences.
-fn strip_negation(tokens: &[String]) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    let mut i = 0;
-    while i < tokens.len() {
-        if bigram_matches(tokens, i, NEGATION_BIGRAMS) {
-            i += 2;
-            continue;
-        }
-        if NEGATION_TOKENS.contains(&tokens[i].as_str()) {
-            i += 1;
-            continue;
-        }
-        out.push(tokens[i].clone());
-        i += 1;
-    }
-    out
-}
-
-/// Evaluate the conflict screen over two content strings. Returns the
-/// strongest cue found (value divergence → negation asymmetry → marker
-/// `ConflictCue.evaluate(_:_:)` exactly.
-pub fn evaluate(a: &str, b: &str) -> ConflictCueResult {
-    let tokens_a = tokenize(a);
-    let tokens_b = tokenize(b);
-    if tokens_a.is_empty() || tokens_b.is_empty() || tokens_a == tokens_b {
-        return ConflictCueResult { kind: ConflictCueKind::None, score: 0.0 };
-    }
-
-    // ── Cue 1: value divergence ──────────────────────────────────────
-    if tokens_a.len() == tokens_b.len() && tokens_a.len() >= 4 {
-        let mut diffs = 0usize;
-        let mut all_diffs_are_values = true;
-        for (ta, tb) in tokens_a.iter().zip(tokens_b.iter()) {
-            if ta != tb {
-                diffs += 1;
-                let both_carry_digit = ta.chars().any(|c| c.is_ascii_digit())
-                    && tb.chars().any(|c| c.is_ascii_digit());
-                if !both_carry_digit {
-                    all_diffs_are_values = false;
-                }
-            }
-        }
-        if diffs > 0 && all_diffs_are_values {
-            let score = (tokens_a.len() - diffs) as f32 / tokens_a.len() as f32;
-            return ConflictCueResult { kind: ConflictCueKind::ValueDivergence, score };
-        }
-    }
-
-    // Underlying-claim similarity with negation cues stripped.
-    let stripped_a = strip_negation(&tokens_a).join(" ");
-    let stripped_b = strip_negation(&tokens_b).join(" ");
-    let claim_similarity = shingle_similarity::similarity(&stripped_a, &stripped_b);
-
-    // ── Cue 2: negation asymmetry ────────────────────────────────────
-    let negated_a = negation_count(&tokens_a) > 0;
-    let negated_b = negation_count(&tokens_b) > 0;
-    if negated_a != negated_b && claim_similarity >= BORDERLINE_THRESHOLD {
-        return ConflictCueResult { kind: ConflictCueKind::NegationAsymmetry, score: claim_similarity };
-    }
-
-    // ── Cue 3: revision marker ───────────────────────────────────────
-    if has_marker(&tokens_a) != has_marker(&tokens_b) && claim_similarity >= BORDERLINE_THRESHOLD {
-        return ConflictCueResult { kind: ConflictCueKind::MarkerRevision, score: claim_similarity };
-    }
-
-    ConflictCueResult { kind: ConflictCueKind::None, score: 0.0 }
-}
+#[cfg(test)]
+use thresholds::{WORD_EXCLUSION_BAND_WIDTH, WORD_EXCLUSION_CEILING};
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    // Mirrored verbatim from Swift ConflictCueTests — a change to either
-    // leg's lexicons, tokenizer, or scoring must update BOTH mirrors.
+    // Any change to the lexicons, tokenizer, or scoring must update these vectors.
 
     #[test]
     fn tokenizer_contract() {
@@ -220,12 +54,11 @@ mod tests {
 
         // U+0130 İ lowercases (to_lowercase) to "i" + U+0307 (combining dot above).
         // U+0307 is not is_ascii_lowercase, so it acts as a separator.
-        // Mirrored verbatim in Swift ConflictCueTests::tokenizerContract.
         assert_eq!(tokenize("İ1 x2 y3 z4"), ["i", "1", "x2", "y3", "z4"]);
         assert_eq!(tokenize("i1 x2 y3 z4"), ["i1", "x2", "y3", "z4"]);
     }
 
-    // ConflictCueTests::unicodeCombiningMarkTokenizer.
+    // Unicode scalar conformance test.
     #[test]
     fn unicode_combining_mark_tokenizer() {
         // İ1 splits at the combining scalar; i1 does not.
@@ -292,20 +125,104 @@ mod tests {
             evaluate("Bob lives in Paris", "the deploy pipeline is not green").kind,
             ConflictCueKind::None
         );
+        // Both sides negated → same stance; and the tail is a pure
+        // extension (no divergent value phrase on one side), so
+        // WordExclusion must not claim it either.
         assert_eq!(
             evaluate("Bob does not live in Paris", "Bob does not live in Paris anymore").kind,
             ConflictCueKind::None
         );
+        // Different word (non-value) in the same template must NOT fire
+        // ValueDivergence — but it IS the word-valued exclusion class,
+        // so cue 4 surfaces it as a borderline candidate for the agent.
         assert_eq!(
             evaluate("Bob lives in Paris today", "Bob lives in Rome today").kind,
-            ConflictCueKind::None
+            ConflictCueKind::WordExclusion
         );
         assert_eq!(evaluate("", "Bob lives in Paris").kind, ConflictCueKind::None);
     }
 
     #[test]
+    fn word_exclusion_corpus_classes() {
+        let pairs: &[(&str, &str)] = &[
+            // employer — 6 tokens each, 4-token anchor
+            ("Riley Nakamura works at Acme Robotics.",
+             "Riley Nakamura works at Northwind Analytics."),
+            // city — 5 tokens each, 4-token anchor
+            ("Riley Nakamura lives in Lisbon.",
+             "Riley Nakamura lives in Toronto."),
+            // role — 6 tokens each, 3-token anchor ("a" vs "an" diverges)
+            ("Riley Nakamura is a staff engineer.",
+             "Riley Nakamura is an engineering manager."),
+            // language — 5 tokens each, 4-token anchor
+            ("Riley Nakamura primarily writes Swift.",
+             "Riley Nakamura primarily writes Rust."),
+        ];
+        for (a, b) in pairs {
+            let r = evaluate(a, b);
+            assert_eq!(r.kind, ConflictCueKind::WordExclusion, "pair: {a:?} vs {b:?}");
+            assert!(r.score >= BORDERLINE_THRESHOLD);
+            assert!(r.score <= WORD_EXCLUSION_CEILING);
+            assert!(r.score < STRONG_THRESHOLD);
+        }
+    }
+
+    #[test]
+    fn word_exclusion_guards() {
+        // Digit-valued diff is ValueDivergence's lane — unchanged.
+        let timeout = evaluate("the API timeout is 30 seconds", "the API timeout is 90 seconds");
+        assert_eq!(timeout.kind, ConflictCueKind::ValueDivergence);
+
+        // Cross-entity pure-digit tails — the RCA's false-positive
+        // class — must stay none.
+        assert_eq!(evaluate("Sarah Chen 3", "Sarah Chen 7").kind, ConflictCueKind::None);
+
+        // Single shared leading token is not a substantial anchor.
+        assert_eq!(
+            evaluate("the deploy pipeline is green", "the build server is fast").kind,
+            ConflictCueKind::None
+        );
+
+        assert_eq!(
+            evaluate("the team met", "the team shipped four features early today").kind,
+            ConflictCueKind::None
+        );
+
+        // Asymmetric negation with low claim similarity stays none —
+        // never downgrades into cue 4.
+        assert_eq!(
+            evaluate("Bob lives in Paris", "the deploy pipeline is not green").kind,
+            ConflictCueKind::None
+        );
+    }
+
+    #[test]
+    fn word_exclusion_does_not_steal_stronger_cues() {
+        let negated = evaluate("Riley Nakamura lives in Lisbon", "Riley Nakamura does not live in Lisbon");
+        assert_eq!(negated.kind, ConflictCueKind::NegationAsymmetry);
+
+        let marker = evaluate(
+            "use the staging endpoint for uploads",
+            "the staging endpoint for uploads is deprecated",
+        );
+        assert_eq!(marker.kind, ConflictCueKind::MarkerRevision);
+    }
+
+    #[test]
+    fn contradiction_tier_classifier() {
+        // Tier 1 is the typed-KGFact lane, produced elsewhere — this
+        // screen never emits it, so no variant maps to 1.
+        assert_eq!(ConflictCueKind::ValueDivergence.contradiction_tier(), Some(3));
+        assert_eq!(ConflictCueKind::NegationAsymmetry.contradiction_tier(), Some(2));
+        assert_eq!(ConflictCueKind::MarkerRevision.contradiction_tier(), Some(2));
+        assert_eq!(ConflictCueKind::WordExclusion.contradiction_tier(), Some(2));
+        assert_eq!(ConflictCueKind::None.contradiction_tier(), None);
+        // Wire-stable string.
+        assert_eq!(ConflictCueKind::WordExclusion.as_str(), "word_exclusion");
+    }
+
+    #[test]
     fn pinned_score_bits() {
-        // Asserted verbatim in Swift ConflictCueTests::pinnedScoreBits.
         let v1 = evaluate("the API timeout is 30 seconds", "the API timeout is 90 seconds");
         assert_eq!(v1.score.to_bits(), (5.0f32 / 6.0f32).to_bits());
 
@@ -313,5 +230,37 @@ mod tests {
         assert_eq!(v2.kind, ConflictCueKind::NegationAsymmetry);
         let expected = shingle_similarity::similarity("bob lives in paris", "bob does live in paris");
         assert_eq!(v2.score.to_bits(), expected.to_bits());
+
+        // WordExclusion scores are borderline + band_width * anchor
+        // f32 in this exact op order. Pinned per corpus class.
+        let we_score = |anchor: usize, total: usize| -> f32 {
+            (BORDERLINE_THRESHOLD + WORD_EXCLUSION_BAND_WIDTH * (anchor as f32 / total as f32))
+                .min(WORD_EXCLUSION_CEILING)
+        };
+        // employer: anchor 4 of 6 tokens.
+        let employer = evaluate(
+            "Riley Nakamura works at Acme Robotics.",
+            "Riley Nakamura works at Northwind Analytics.",
+        );
+        assert_eq!(employer.kind, ConflictCueKind::WordExclusion);
+        assert_eq!(employer.score.to_bits(), we_score(4, 6).to_bits());
+        // city: anchor 4 of 5 tokens.
+        let city = evaluate("Riley Nakamura lives in Lisbon.", "Riley Nakamura lives in Toronto.");
+        assert_eq!(city.kind, ConflictCueKind::WordExclusion);
+        assert_eq!(city.score.to_bits(), we_score(4, 5).to_bits());
+        // role: anchor 3 of 6 tokens ("a" vs "an" diverges at index 3).
+        let role = evaluate(
+            "Riley Nakamura is a staff engineer.",
+            "Riley Nakamura is an engineering manager.",
+        );
+        assert_eq!(role.kind, ConflictCueKind::WordExclusion);
+        assert_eq!(role.score.to_bits(), we_score(3, 6).to_bits());
+        // language: anchor 4 of 5 tokens.
+        let language = evaluate(
+            "Riley Nakamura primarily writes Swift.",
+            "Riley Nakamura primarily writes Rust.",
+        );
+        assert_eq!(language.kind, ConflictCueKind::WordExclusion);
+        assert_eq!(language.score.to_bits(), we_score(4, 5).to_bits());
     }
 }

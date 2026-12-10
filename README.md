@@ -3,7 +3,7 @@
 
 MOOT Core is a member of the MOOTx01 Framework.
 
-Current version: `v1.0.37` · generated from canonical source commit `1ea9e910e`.
+Current version: `v1.1.8` · generated from canonical source commit `6dac17f03`.
 
 > **Choose this repository when:** You need the shared types, deterministic kernel, memory math, lifecycle rules, or telemetry contracts used by every higher MOOT SDK.
 
@@ -22,7 +22,7 @@ You can install one repository or compose the family.
 | [`moot-system`](https://github.com/codedaptive/moot-system) | Storage, datasets, queues, sync, telemetry, and loopback HTTP |
 | [`moot-core`](https://github.com/codedaptive/moot-core) | Shared types, kernel, fingerprints, lifecycle rules, and memory math |
 
-Dependency order is `moot-core`, then `moot-semantics` and `moot-system`,
+Dependency order is `moot-core`, then `moot-system`, then `moot-semantics`,
 then `moot-memory`. The release tags move in lockstep.
 
 ## Packages
@@ -32,6 +32,8 @@ then `moot-memory`. The release tags move in lockstep.
 | [`IntellectusLib`](packages/libs/IntellectusLib/docs/OVERVIEW.md) | Telemetry value types and sink contracts | `IntellectusLib` | `intellectus-lib` |
 | [`SubstrateTypes`](packages/libs/SubstrateTypes/docs/OVERVIEW.md) | Shared substrate rows, bitmaps, clocks, and audit values | `SubstrateTypes` | `substrate-types` |
 | [`SubstrateKernel`](packages/libs/SubstrateKernel/docs/OVERVIEW.md) | Deterministic hot-path primitives and bitmap operations | `SubstrateKernel` | `substrate-kernel` |
+| [`MootProductIdentity`](packages/libs/MootProductIdentity/docs/OVERVIEW.md) | Product identity constants spelled once — paths, logging subsystem, bundle identifiers | `MootProductIdentity` | `moot-product-identity` |
+| [`ContextDistillLib`](packages/libs/ContextDistillLib/docs/OVERVIEW.md) | The distillation converter SubstrateML and GeniusLocusKit build on | `ContextDistillLib` | `context-distill-lib` |
 | [`SubstrateML`](packages/libs/SubstrateML/docs/OVERVIEW.md) | Learning, graph, signal, and ranking algorithms | `SubstrateML` | `substrate-ml` |
 | [`SubstrateLib`](packages/libs/SubstrateLib/docs/OVERVIEW.md) | Legal write gate, verbs, lifecycle, and integrity rules | `SubstrateLib` | `substrate-lib` |
 | [`EngramLib`](packages/libs/EngramLib/docs/OVERVIEW.md) | Typed 256-bit fingerprints and distance math | `EngramLib` | `engram-lib` |
@@ -47,7 +49,7 @@ Add the repository, then select only the products your target uses.
 dependencies: [
     .package(
         url: "https://github.com/codedaptive/moot-core.git",
-        from: "1.0.37"
+        from: "1.1.8"
     ),
 ],
 targets: [
@@ -67,7 +69,7 @@ The Rust workspace uses edition 2021. Select a concrete crate by package name.
 
 ```toml
 [dependencies]
-substrate-types = { git = "https://github.com/codedaptive/moot-core", tag = "v1.0.37" }
+substrate-types = { git = "https://github.com/codedaptive/moot-core", tag = "v1.1.8" }
 ```
 
 Verify a checkout with both language gates:
@@ -85,6 +87,8 @@ Each package has three maintained views:
 - **IntellectusLib:** [overview](packages/libs/IntellectusLib/docs/OVERVIEW.md), [implementation detail](packages/libs/IntellectusLib/docs/DETAILS.md), [AI and maintainer map](packages/libs/IntellectusLib/docs/AGENT_MAP.md)
 - **SubstrateTypes:** [overview](packages/libs/SubstrateTypes/docs/OVERVIEW.md), [implementation detail](packages/libs/SubstrateTypes/docs/DETAILS.md), [AI and maintainer map](packages/libs/SubstrateTypes/docs/AGENT_MAP.md)
 - **SubstrateKernel:** [overview](packages/libs/SubstrateKernel/docs/OVERVIEW.md), [implementation detail](packages/libs/SubstrateKernel/docs/DETAILS.md), [AI and maintainer map](packages/libs/SubstrateKernel/docs/AGENT_MAP.md)
+- **MootProductIdentity:** [overview](packages/libs/MootProductIdentity/docs/OVERVIEW.md), [implementation detail](packages/libs/MootProductIdentity/docs/DETAILS.md), [AI and maintainer map](packages/libs/MootProductIdentity/docs/AGENT_MAP.md)
+- **ContextDistillLib:** [overview](packages/libs/ContextDistillLib/docs/OVERVIEW.md), [implementation detail](packages/libs/ContextDistillLib/docs/DETAILS.md), [AI and maintainer map](packages/libs/ContextDistillLib/docs/AGENT_MAP.md)
 - **SubstrateML:** [overview](packages/libs/SubstrateML/docs/OVERVIEW.md), [implementation detail](packages/libs/SubstrateML/docs/DETAILS.md), [AI and maintainer map](packages/libs/SubstrateML/docs/AGENT_MAP.md)
 - **SubstrateLib:** [overview](packages/libs/SubstrateLib/docs/OVERVIEW.md), [implementation detail](packages/libs/SubstrateLib/docs/DETAILS.md), [AI and maintainer map](packages/libs/SubstrateLib/docs/AGENT_MAP.md)
 - **EngramLib:** [overview](packages/libs/EngramLib/docs/OVERVIEW.md), [implementation detail](packages/libs/EngramLib/docs/DETAILS.md), [AI and maintainer map](packages/libs/EngramLib/docs/AGENT_MAP.md)
@@ -101,8 +105,8 @@ The code here is Apache-2.0 and is intended for direct use outside the MOOTx01
 product. The publisher records the exact source and load report for every tag.
 
 - Canonical source: `mootx01-ee`
-- Source commit: `1ea9e910eb626806f4452aef03d063c04b60c82a`
-- Version: `1.0.37`
+- Source commit: `6dac17f03e3e033884300a31343af7db37e3df74`
+- Version: `1.1.8`
 - Generated by: `scripts/lib_publish/publish-libraries.py`
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) before proposing changes and

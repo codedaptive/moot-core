@@ -6,10 +6,7 @@
 // the same update rule the substrate uses) so every metric is
 // hand-computable from the row counts.
 //
-// These tests are the Rust version's conformance contract too: the
-// `association_rule_mining.rs` inline tests encode the IDENTICAL
-// input cases and expected outputs, and the packed-key emission
-// order documented here must reproduce exactly across versions.
+// The packed-key emission order documented here must reproduce exactly.
 //
 // Float tolerance: expected values are encoded as the same exact
 // fraction expressions the engine computes (IEEE-754 double division
@@ -50,6 +47,7 @@ struct AssociationRuleMiningTests {
     //   C→A: support 2/10, confidence 2/2 = 1 → conviction +inf,
     //        lift 20/14, leverage 0.06
     //
+    // Emission order (ascending packed (antecedent, consequent)):
     //   [A→B, A→C, B→A, C→A]
 
     private let itemA = Item(field: 0, value: 1)
@@ -227,6 +225,7 @@ struct AssociationRuleMiningTests {
         #expect(out.isEmpty)
     }
 
+    // MARK: - 8. Emission order
 
     @Test("rules emit in ascending packed (antecedent, consequent) order")
     func emissionOrderIsPackedKeyAscending() {

@@ -1,12 +1,20 @@
 // DistillationPipelineTests.swift
 //
-// Tests for DistillationPipeline, DistilledHeader, and supporting math.
-// Coverage: full pipeline runs, DIST header format, SNR gate, delta pre-pass,
-// parse round-trip, queryFingerprint, and featureHash determinism.
+// Tests for DistillationPipeline and supporting math.
+// Coverage: full pipeline runs, the SUBSTRATEML_SPEC § 5.24.4
+// Stage 5 rendering (token-economical prose, zero inline metadata,
+// source ordering), SNR gate, delta pre-pass, queryFingerprint, and
+// featureHash determinism.
 
 import Testing
 import Foundation
+import ContextDistillLib
 @testable import SubstrateML
+
+/// The caller's reference-expansion bounds. The engine reads no settings, so
+/// tests state the product defaults; no vector in the distillation suites
+/// carries a reference. Shared by DistillationConformanceTests.
+let testRenderLimits = ReferenceExpansionLimits(maxBytes: 8_388_608, maxRatio: 64)
 
 // MARK: - featureHash
 
@@ -26,12 +34,6 @@ struct FeatureHashTests {
         #expect(a == b)
     }
 
-    @Test("featureHash is idempotent: A OR A == A")
-    func idempotent() {
-        let h = DistillationPipeline.featureHash("A")
-        #expect(h.union(h) == h)
-    }
-
     @Test("featureHash distinct inputs produce distinct fingerprints")
     func distinctInputs() {
         let h1 = DistillationPipeline.featureHash("Alice")
@@ -45,83 +47,6 @@ struct FeatureHashTests {
         let a = DistillationPipeline.featureHash("Marie Curie")
         let b = DistillationPipeline.featureHash("Marie Curie")
         #expect(a == b)
-    }
-}
-
-// MARK: - DistilledHeader.parse
-
-@Suite("DistilledHeader.parse")
-struct DistilledHeaderParseTests {
-
-    @Test("parse returns nil for non-DIST content")
-    func parseRejectsNonDist() {
-        #expect(DistilledHeader.parse("") == nil)
-        #expect(DistilledHeader.parse("some plain text") == nil)
-        #expect(DistilledHeader.parse("[OTHER|conf=0.5] text") == nil)
-    }
-
-    @Test("parse static DIST header")
-    func parseStatic() throws {
-        let content = "[DIST|conf=0.85|src=5|snr=6.20|delta=STATIC] Alice works at CERN"
-        let h = try #require(DistilledHeader.parse(content))
-        #expect(h.prose == "Alice works at CERN")
-        #expect(abs(h.confidence - 0.85) < 0.001)
-        #expect(h.sourceCount == 5)
-        #expect(abs(h.snr - 6.20) < 0.01)
-        #expect(h.deltaType == .static)
-        #expect(h.uncertain == false)
-    }
-
-    @Test("parse uncertain CONVERGENT header")
-    func parseUncertainConvergent() throws {
-        let content = "[DIST|conf=0.55|src=3|snr=3.10|delta=CONVERGENT|uncertain] Bob runs experiments"
-        let h = try #require(DistilledHeader.parse(content))
-        #expect(h.prose == "Bob runs experiments")
-        #expect(abs(h.confidence - 0.55) < 0.001)
-        #expect(h.sourceCount == 3)
-        #expect(h.deltaType == .convergent)
-        #expect(h.uncertain == true)
-    }
-
-    @Test("parse header with no delta field")
-    func parseNoDelta() throws {
-        let content = "[DIST|conf=0.72|src=4|snr=4.50] Some prose here"
-        let h = try #require(DistilledHeader.parse(content))
-        #expect(h.deltaType == nil)
-        #expect(abs(h.confidence - 0.72) < 0.001)
-    }
-}
-
-// MARK: - structuralThreshold
-
-@Suite("structuralThreshold")
-struct StructuralThresholdTests {
-
-    @Test("threshold for M=1")
-    func m1() {
-        // 2/1 = 2.0 — nothing recurs; a single un-chunked unit is not distillable.
-        #expect(abs(DistillationScorer.structuralThreshold(M: 1) - 2.0) < 0.001)
-    }
-
-    @Test("threshold for M=3")
-    func m3() {
-        // 2/3 ≈ 0.667 — recurs in ≥2 of 3 units.
-        let t = DistillationScorer.structuralThreshold(M: 3)
-        #expect(abs(t - 2.0/3.0) < 0.001)
-    }
-
-    @Test("threshold for M=5")
-    func m5() {
-        // 2/5 = 0.4 — recurs in ≥2 of 5 units.
-        let t = DistillationScorer.structuralThreshold(M: 5)
-        #expect(abs(t - 0.4) < 0.001)
-    }
-
-    @Test("threshold for M=4")
-    func m4() {
-        // 2/4 = 0.5 — recurs in ≥2 of 4 units.
-        let t = DistillationScorer.structuralThreshold(M: 4)
-        #expect(abs(t - 0.5) < 0.001)
     }
 }
 
@@ -192,6 +117,49 @@ struct QueryFingerprintTests {
 @Suite("DistillationPipeline.run")
 struct DistillationPipelineRunTests {
 
+    private let markedEntExtractor: DistillationPipeline.FeatureExtractor = { text, type in
+        guard type == .entity else { return [] }
+        return text.split(whereSeparator: \.isWhitespace).compactMap { word in
+            guard word.hasPrefix("E:") else { return nil }
+            let parts = word.dropFirst(2).split(separator: "/", maxSplits: 1)
+            guard let stem = parts.first else { return nil }
+            return ExtractedFeature(type: .entity, value: String(stem), docFrequency: 0,
+                                    display: parts.count > 1 ? String(parts[1]) : String(stem))
+        }
+    }
+
+    @Test func intraItemKeepsAllPassingFeatures() {
+        let input = DistillationInput(memoryContents: [
+            "E:databas/database E:tabl/tables", "E:databas/database E:shadow/shadow",
+            "E:tabl/tables E:migrat/migration", "E:shadow/shadow E:migrat/migration"
+        ], clusterID: "item-falcon", sourceIDs: ["item-falcon"])
+        let output = DistillationPipeline.run(input: input, extractFeatures: markedEntExtractor, intraItem: true, renderLimits: testRenderLimits)
+        #expect(output.succeeded)
+        for surface in ["database", "tables", "shadow", "migration"] {
+            #expect(output.distilledText.contains(surface))
+        }
+    }
+
+    @Test func intraItemDoesNotSnrHold() {
+        let input = DistillationInput(memoryContents: ["E:spine E:one", "E:spine E:two", "E:three E:four"],
+                                      clusterID: "item-sparse", sourceIDs: ["item-sparse"])
+        let cross = DistillationPipeline.run(input: input, extractFeatures: markedEntExtractor, intraItem: false, renderLimits: testRenderLimits)
+        let intra = DistillationPipeline.run(input: input, extractFeatures: markedEntExtractor, intraItem: true, renderLimits: testRenderLimits)
+        #expect(intra.succeeded)
+        #expect(intra.distilledText.contains("spine"))
+        _ = cross.succeeded
+    }
+
+    @Test func crossMemoryUbiquityReaddRestoresSpine() {
+        let input = DistillationInput(memoryContents: [
+            "E:spine E:alpha E:beta E:gamma E:delta", "E:spine E:alpha E:beta E:gamma E:delta",
+            "E:spine E:alpha E:beta", "E:spine"
+        ], clusterID: "cluster-ubiquity", sourceIDs: (0..<4).map { "src-\($0)" })
+        let output = DistillationPipeline.run(input: input, extractFeatures: markedEntExtractor, intraItem: false, renderLimits: testRenderLimits)
+        #expect(output.succeeded)
+        #expect(output.distilledText.contains("spine"))
+    }
+
     // Cluster where Alice and CERN appear as capitalized non-first-word entities
     // in 4 of 6 memories (df=0.667 ≥ τ_struct(6)=2/6≈0.333), co-occurring in all
     // 4 → PMI>0. Two neutral memories contribute no features. Design ensures conf > 0.6.
@@ -211,53 +179,83 @@ struct DistillationPipelineRunTests {
             clusterID: "test-cluster-01",
             sourceIDs: memories.indices.map { "src-\($0)" }
         )
-        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor)
+        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor, renderLimits: testRenderLimits)
         #expect(output.succeeded == true)
         #expect(output.confidence > 0.6)
         #expect(output.featureFingerprint != .zero)
     }
 
-    @Test("DIST header format is correct")
-    func distHeaderFormat() {
+    @Test("rendering is token-economical prose with zero inline metadata (§5.2)")
+    func renderingHasNoInlineMetadata() throws {
         let input = DistillationInput(
             memoryContents: memories,
             clusterID: "test-cluster-02",
             sourceIDs: memories.indices.map { "src-\($0)" }
         )
-        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor)
-        guard output.succeeded else { return }
-        // Must begin with [DIST|
-        #expect(output.drawerContent.hasPrefix("[DIST|"))
-        // Must contain conf=, src=, snr=, delta=
-        #expect(output.drawerContent.contains("conf="))
-        #expect(output.drawerContent.contains("src="))
-        #expect(output.drawerContent.contains("snr="))
-        #expect(output.drawerContent.contains("delta="))
-        // Prose after the "]" separator
-        #expect(output.drawerContent.contains("] "))
+        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor, renderLimits: testRenderLimits)
+        try #require(output.succeeded)
+        // Every byte of the rendering is payload, not inline metadata.
+        #expect(!output.distilledText.hasPrefix("[DIST|"))
+        #expect(!output.distilledText.contains("conf="))
+        #expect(!output.distilledText.contains("snr="))
+        // The rendering carries the entities of the source (propositional
+        // fidelity, rule 1) and no doubled spaces (rule 5).
+        #expect(output.distilledText.contains("Alice"))
+        #expect(output.distilledText.contains("CERN"))
+        #expect(!output.distilledText.contains("  "))
+        // Quality metadata still rides the generation-time fields (§5.2).
+        #expect(output.confidence > 0)
+        #expect(output.snr > 0)
     }
 
-    @Test("DistilledHeader.parse round-trip reproduces conf, src, snr, delta")
-    func parseRoundTrip() throws {
+    @Test("complete rendering preserves source order even when a featureless unit comes first")
+    func renderingPreservesSourceOrder() {
         let input = DistillationInput(
-            memoryContents: memories,
+            memoryContents: [memories[4]] + Array(memories.prefix(4)) + [memories[5]],
             clusterID: "test-cluster-03",
             sourceIDs: memories.indices.map { "src-\($0)" }
         )
-        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor)
-        guard output.succeeded else { return }
+        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor, renderLimits: testRenderLimits)
+        #expect(output.succeeded)
+        let text = output.distilledText
+        let coreIdx = text.range(of: "Alice")?.lowerBound
+        let tailIdx = text.range(of: "The quarterly review")?.lowerBound
+        #expect(coreIdx != nil)
+        #expect(tailIdx != nil)
+        if let c = coreIdx, let t = tailIdx {
+            #expect(t < c)
+        }
+        // Every unit survives into the rendering (rule 1: propositional
+        // fidelity — the tail compresses, it does not vanish).
+        #expect(text.contains("archived"))
+    }
 
-        let h = try #require(DistilledHeader.parse(output.drawerContent))
-        // conf round-trips to 2 decimal places (formatted as %.2f)
-        #expect(abs(h.confidence - output.confidence) < 0.01)
-        #expect(h.sourceCount == memories.count)
-        #expect(abs(h.snr - output.snr) < 0.01)
-        // Static clusters write delta=STATIC in the header but output.deltaType is nil
-        // (nil means "no non-static delta feature dominated"). The header uses STATIC as
-        // a sentinel; the parse will return .static. Both represent the same state.
-        let expectedDelta = output.deltaType ?? .static
-        #expect(h.deltaType == expectedDelta)
-        #expect(h.uncertain == output.uncertain)
+    @Test("complete rendering keeps grammatical content and unit boundaries")
+    func renderingPreservesCompleteContent() {
+        let input = DistillationInput(
+            memoryContents: memories,
+            clusterID: "test-cluster-compact",
+            sourceIDs: memories.indices.map { "src-\($0)" }
+        )
+        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor, renderLimits: testRenderLimits)
+        #expect(output.succeeded)
+        #expect(output.distilledText == memories.joined(separator: "\n"))
+    }
+
+    @Test("disabling rendering leaves fingerprint and structural results unchanged")
+    func fingerprintOnlySkipsRendering() {
+        let input = DistillationInput(memoryContents: memories, clusterID: "render-toggle", sourceIDs: [])
+        let rendered = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor, renderLimits: testRenderLimits)
+        let analysis = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor, renderLimits: nil)
+        #expect(!rendered.distilledText.isEmpty)
+        #expect(analysis.distilledText.isEmpty)
+        #expect(analysis.featureFingerprint == rendered.featureFingerprint)
+        #expect(analysis.confidence == rendered.confidence)
+        #expect(analysis.snr == rendered.snr)
+        #expect(analysis.deltaType == rendered.deltaType)
+        #expect(analysis.uncertain == rendered.uncertain)
+        #expect(analysis.succeeded == rendered.succeeded)
+        #expect(analysis.failureReason == rendered.failureReason)
     }
 
     @Test("SNR gate: cluster with no shared features returns succeeded=false")
@@ -273,7 +271,7 @@ struct DistillationPipelineRunTests {
             clusterID: "test-cluster-snr",
             sourceIDs: disjointMemories.indices.map { "src-\($0)" }
         )
-        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor)
+        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor, renderLimits: testRenderLimits)
         #expect(output.succeeded == false)
     }
 
@@ -294,10 +292,9 @@ struct DistillationPipelineRunTests {
         //   status:approved co-occurs with CERN/Physics/Research in M2 → PMI>0 →
         //   one component. conf = mean_df(F*) × 1.0 ≥ 0.4 → succeeded, .convergent.
         //
-        // Swift SNR sums RAW df: structural = 0.8×3 = 2.4; episodic = 0.2(pending)
+        // SNR sums RAW df: structural = 0.8×3 = 2.4; episodic = 0.2(pending)
         //   + 0.2(approved) + 0.2(Alice) = 0.6. SNR = 2.4/0.6 = 4.0 ≥ 2.0 ✓.
-        //   (The Rust port uses the σ-based SNR formula — see the Rust delta test;
-        //   the computeSNR formulas differ by port, a pre-existing documented split.)
+        //   (SNR here sums raw df; see DistillationScorer.computeSNR.)
         let memories: [String] = [
             // M0: entity=[Alice, CERN, Physics, Research]; relation=[]
             "Lab by Alice at CERN studies Physics Research",
@@ -335,7 +332,7 @@ struct DistillationPipelineRunTests {
             clusterID: "test-cluster-delta",
             sourceIDs: memories.indices.map { "src-\($0)" }
         )
-        let output = DistillationPipeline.run(input: input, extractFeatures: combinedExtractor)
+        let output = DistillationPipeline.run(input: input, extractFeatures: combinedExtractor, renderLimits: testRenderLimits)
 
         // The SNR gate must pass and Stage 2.5 must exercise the CONVERGENT rescue path.
         // "status:approved" (df=0.2 < τ=0.4 = 2/M with M=5) is rescued by CONVERGENT analysis;
@@ -345,35 +342,18 @@ struct DistillationPipelineRunTests {
         #expect(output.featureFingerprint != .zero)
     }
 
-    @Test("succeeded=false output has nil drawerContent prose")
-    func failureOutputHasEmptyContent() {
+    @Test("succeeded=false output has empty distilledText")
+    func failureOutputHasEmptyContent() throws {
         let input = DistillationInput(
             memoryContents: ["Hello", "World", "Foo"],
             clusterID: "test-cluster-fail",
             sourceIDs: ["s1", "s2", "s3"]
         )
-        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor)
-        if !output.succeeded {
-            #expect(output.drawerContent == "")
-            #expect(output.failureReason != nil)
-            #expect(output.confidence == 0)
-        }
-    }
-
-    @Test("featureFingerprint is OR-union of featureHash values for F*")
-    func featureFingerprintIsOrUnion() {
-        let input = DistillationInput(
-            memoryContents: memories,
-            clusterID: "test-cluster-fp",
-            sourceIDs: memories.indices.map { "src-\($0)" }
-        )
-        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor)
-        guard output.succeeded else { return }
-        // The fingerprint must be non-zero (features were hashed)
-        #expect(output.featureFingerprint != .zero)
-        // AND it must equal OR-union of individual hashes (idempotent under OR)
-        let fp = output.featureFingerprint
-        #expect(fp.union(fp) == fp)
+        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor, renderLimits: testRenderLimits)
+        try #require(!output.succeeded)
+        #expect(output.distilledText == "")
+        #expect(output.failureReason != nil)
+        #expect(output.confidence == 0)
     }
 
     @Test("Single-memory cluster produces valid output")
@@ -387,11 +367,11 @@ struct DistillationPipelineRunTests {
         // reach df=2.0) — an un-chunked single unit is correctly not distillable.
         // SNR with single memory: structural_signal/episodic_noise — will typically fail.
         // Just verify it doesn't crash.
-        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor)
+        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor, renderLimits: testRenderLimits)
         // Verify struct is coherent
         if output.succeeded {
             #expect(output.confidence >= 0.4)
-            #expect(!output.drawerContent.isEmpty)
+            #expect(!output.distilledText.isEmpty)
         } else {
             #expect(output.confidence == 0)
         }
@@ -404,7 +384,7 @@ struct DistillationPipelineRunTests {
             clusterID: "test-cluster-empty",
             sourceIDs: []
         )
-        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor)
+        let output = DistillationPipeline.run(input: input, extractFeatures: DistillationPipeline.defaultExtractor, renderLimits: testRenderLimits)
         #expect(output.succeeded == false)
         #expect(output.failureReason != nil)
     }

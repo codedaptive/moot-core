@@ -3,26 +3,66 @@
 
 This venue contains package source loaded by the public-library publisher.
 
-- Venue release: `v1.0.37`
+- Venue release: `v1.1.8`
 - Canonical source repository: `mootx01-ee`
-- Canonical source commit: `1ea9e910eb626806f4452aef03d063c04b60c82a`
-- Source snapshot date: `2026-07-30T12:57:52-05:00`
+- Canonical source commit: `6dac17f03e3e033884300a31343af7db37e3df74`
+- Source snapshot date: `2026-12-09T18:35:35-06:00`
 - Publisher: `scripts/lib_publish/publish-libraries.py`
 - Venue license: Apache-2.0, subject to any exception recorded in
   [`LICENSES_THIRD_PARTY.md`](LICENSES_THIRD_PARTY.md)
 
 ## Loaded packages
 
+- `packages/libs/MootProductIdentity`
 - `packages/libs/IntellectusLib`
 - `packages/libs/SubstrateTypes`
 - `packages/libs/SubstrateKernel`
 - `packages/libs/SubstrateML`
+- `packages/libs/ContextDistillLib`
 - `packages/libs/SubstrateLib`
 - `packages/libs/EngramLib`
 
 ## Bundled and generated data inventory
 
-No runtime data artifacts or separate test-vector data files were detected in the loaded packages. Their executable source and source-based tests remain covered by the canonical commit above.
+| Artifact | Role | SHA-256 |
+|---|---|---|
+| [`packages/libs/MootProductIdentity/Fixtures/product_identity.json`](../packages/libs/MootProductIdentity/Fixtures/product_identity.json) | test/conformance vector | `372e9853fce343bb6809703e9c44a94bb8e9fd17b43ec25d3d893d27a424136f` |
+| [`packages/libs/SubstrateTypes/Tests/Conformance/epoch_millis_rounding.json`](../packages/libs/SubstrateTypes/Tests/Conformance/epoch_millis_rounding.json) | test/conformance vector | `b727abb554419cc0a1d12cbf4eae521dfc3489e1346b5a4fbf37528891d7f7e5` |
+| [`packages/libs/SubstrateML/Tests/SharedVectors/ambient_narrowing.tsv`](../packages/libs/SubstrateML/Tests/SharedVectors/ambient_narrowing.tsv) | test/conformance vector | `ea6ecd6c6a096853d7026b32314f44089f2a8cad216ca0cee4c4947bf7430917` |
+| [`packages/libs/SubstrateML/Tests/SharedVectors/delta_feature_shared_vectors.tsv`](../packages/libs/SubstrateML/Tests/SharedVectors/delta_feature_shared_vectors.tsv) | test/conformance vector | `30ac256eb942e899bd93698ac75a78d3a086d0db0e717ccc43fc5045c025dd43` |
+| [`packages/libs/SubstrateML/Tests/SharedVectors/ppmi_hand_computed.tsv`](../packages/libs/SubstrateML/Tests/SharedVectors/ppmi_hand_computed.tsv) | test/conformance vector | `92730e9f4758e344b171df74beef18a2a4733e8de13d2aa588cab3d17f04db50` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/MicrosoftFastDecoder.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/MicrosoftFastDecoder.json) | test/conformance vector | `2fe42ea89051edb4505f8be4837d3d75019bb0d9af97f680cc9a8e7fba4b8358` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/atoms-fixture-v22.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/atoms-fixture-v22.json) | test/conformance vector | `5e6684eb0f6f96c39d7bc3588ad080d31032a0c692d6462b85488582fa2ae9a2` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/blind200-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/blind200-intent-span-v22.jsonl) | test/conformance vector | `282a459860937e271444ac146024373d1aec0ccb0ec394ed5d4e0b843a9ea38b` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/complete-form-v6.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/complete-form-v6.json) | test/conformance vector | `015c67b85e964985c01c0a301be6f0555f33cf644c4faf35be8a4592d8765d75` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/debug7-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/debug7-intent-span-v22.jsonl) | test/conformance vector | `7f8185654c876ac2e78ff309e3732571657894cd6a26b615f9274bf294849ba6` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/debug7-intent-span-v23-attributed.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/debug7-intent-span-v23-attributed.jsonl) | test/conformance vector | `e803948ea7fe25a4ff5fba23c03a17fa1054ecd6359ee425fbb76a4d5622dbbe` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/g16-oracle-parity.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/g16-oracle-parity.json) | test/conformance vector | `2957798f828c0370772cdb2e2f301e50ca86d391fec4bf7590a0fa7a8b2c6677` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/learned-compression-join.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/learned-compression-join.json) | test/conformance vector | `40c38457e8b24e5c758323dd3edfb952936cf284d92fe796909e5f29cd0d31e6` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/learned-compression-labels.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/learned-compression-labels.json) | test/conformance vector | `730eebd8f769641e273e17f90bf34367a213b053fd518b46ac26cb9c6a62b7c3` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/locomo-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/locomo-intent-span-v22.jsonl) | test/conformance vector | `f98c3ecf26ae930e460f13a07ee740721ef18ebc67af6a2a7ce6ab3a376608ac` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/locomo-intent-span-v23-attributed.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/locomo-intent-span-v23-attributed.jsonl) | test/conformance vector | `85b253ddb5a187542948e6ef29f883138cc085c090cd1f3a58b2b3b9d23b07a2` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/reference-expansion-limits.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/reference-expansion-limits.json) | test/conformance vector | `4eeb05025037fcbcdf5c961d032ce306c7cb9596bf3b8aa091014347d03489f9` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/sample30-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/sample30-intent-span-v22.jsonl) | test/conformance vector | `8dbb3e16ee29406c10b5a1cd235ddf2f781e8c1f5cf4c008b5b5ccbb324dd334` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/sample30-intent-span-v23-attributed.jsonl`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/sample30-intent-span-v23-attributed.jsonl) | test/conformance vector | `1b3cfcf4075387a5a26855c461b814942513eafdef0375f94ae962bcda69ecc1` |
+| [`packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/scanner-vectors-v22.json`](../packages/libs/ContextDistillLib/Tests/ContextDistillLibTests/Vectors/scanner-vectors-v22.json) | test/conformance vector | `94566588725fa8320201c59946a40dfaaf4f67a4da30293742cfb8690ed38f5e` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/MicrosoftFastDecoder.json`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/MicrosoftFastDecoder.json) | test/conformance vector | `2fe42ea89051edb4505f8be4837d3d75019bb0d9af97f680cc9a8e7fba4b8358` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/atoms-fixture-v22.json`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/atoms-fixture-v22.json) | test/conformance vector | `5e6684eb0f6f96c39d7bc3588ad080d31032a0c692d6462b85488582fa2ae9a2` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/blind200-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/blind200-intent-span-v22.jsonl) | test/conformance vector | `282a459860937e271444ac146024373d1aec0ccb0ec394ed5d4e0b843a9ea38b` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/complete-form-v6.json`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/complete-form-v6.json) | test/conformance vector | `015c67b85e964985c01c0a301be6f0555f33cf644c4faf35be8a4592d8765d75` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/debug7-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/debug7-intent-span-v22.jsonl) | test/conformance vector | `7f8185654c876ac2e78ff309e3732571657894cd6a26b615f9274bf294849ba6` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/debug7-intent-span-v23-attributed.jsonl`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/debug7-intent-span-v23-attributed.jsonl) | test/conformance vector | `e803948ea7fe25a4ff5fba23c03a17fa1054ecd6359ee425fbb76a4d5622dbbe` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/g16-oracle-parity.json`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/g16-oracle-parity.json) | test/conformance vector | `2957798f828c0370772cdb2e2f301e50ca86d391fec4bf7590a0fa7a8b2c6677` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/learned-compression-join.json`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/learned-compression-join.json) | test/conformance vector | `40c38457e8b24e5c758323dd3edfb952936cf284d92fe796909e5f29cd0d31e6` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/learned-compression-labels.json`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/learned-compression-labels.json) | test/conformance vector | `730eebd8f769641e273e17f90bf34367a213b053fd518b46ac26cb9c6a62b7c3` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/locomo-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/locomo-intent-span-v22.jsonl) | test/conformance vector | `f98c3ecf26ae930e460f13a07ee740721ef18ebc67af6a2a7ce6ab3a376608ac` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/locomo-intent-span-v23-attributed.jsonl`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/locomo-intent-span-v23-attributed.jsonl) | test/conformance vector | `85b253ddb5a187542948e6ef29f883138cc085c090cd1f3a58b2b3b9d23b07a2` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/reference-expansion-limits.json`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/reference-expansion-limits.json) | test/conformance vector | `4eeb05025037fcbcdf5c961d032ce306c7cb9596bf3b8aa091014347d03489f9` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/sample30-intent-span-v22.jsonl`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/sample30-intent-span-v22.jsonl) | test/conformance vector | `8dbb3e16ee29406c10b5a1cd235ddf2f781e8c1f5cf4c008b5b5ccbb324dd334` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/sample30-intent-span-v23-attributed.jsonl`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/sample30-intent-span-v23-attributed.jsonl) | test/conformance vector | `1b3cfcf4075387a5a26855c461b814942513eafdef0375f94ae962bcda69ecc1` |
+| [`packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/scanner-vectors-v22.json`](../packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests/Vectors/scanner-vectors-v22.json) | test/conformance vector | `94566588725fa8320201c59946a40dfaaf4f67a4da30293742cfb8690ed38f5e` |
+
+No runtime/package resources are present. The listed artifacts are test and conformance vectors; they are not user data or model weights.
 
 Inventoried artifacts are copied from the canonical source snapshot rather than
 fetched during publication. Their SHA-256 values make the published bytes

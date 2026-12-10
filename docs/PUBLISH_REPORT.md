@@ -2,14 +2,16 @@
 # Publish Report
 
 Venue: `moot-core`
-Source commit: `1ea9e910eb626806f4452aef03d063c04b60c82a`
+Source commit: `6dac17f03e3e033884300a31343af7db37e3df74`
 
 ## Loaded Packages
 
+- `packages/libs/MootProductIdentity`
 - `packages/libs/IntellectusLib`
 - `packages/libs/SubstrateTypes`
 - `packages/libs/SubstrateKernel`
 - `packages/libs/SubstrateML`
+- `packages/libs/ContextDistillLib`
 - `packages/libs/SubstrateLib`
 - `packages/libs/EngramLib`
 
@@ -17,8 +19,15 @@ Source commit: `1ea9e910eb626806f4452aef03d063c04b60c82a`
 
 Removed internal audit files:
 
+- `packages/libs/ContextDistillLib/AGENTS.md`
+- `packages/libs/ContextDistillLib/AGENTS_CHANGELOG.md`
+- `packages/libs/EngramLib/AGENTS.md`
+- `packages/libs/EngramLib/AGENTS_CHANGELOG.md`
 - `packages/libs/EngramLib/AGENT_HOWTO.md`
 - `packages/libs/EngramLib/SKILL.md`
+- `packages/libs/IntellectusLib/AGENTS.md`
+- `packages/libs/MootProductIdentity/AGENTS.md`
+- `packages/libs/MootProductIdentity/AGENTS_CHANGELOG.md`
 - `packages/libs/SubstrateKernel/AGENTS.md`
 - `packages/libs/SubstrateKernel/SKILL.md`
 - `packages/libs/SubstrateLib/AGENTS.md`
@@ -27,86 +36,81 @@ Removed internal audit files:
 - `packages/libs/SubstrateML/SKILL.md`
 - `packages/libs/SubstrateTypes/AGENTS.md`
 - `packages/libs/SubstrateTypes/SKILL.md`
+- `packages/libs/ContextDistillLib/CLAUDE.md`
+- `packages/libs/EngramLib/CLAUDE.md`
 
 Removed internal/process comment lines:
 
-- `packages/libs/EngramLib/README.md`: 2 line(s)
-- `packages/libs/EngramLib/Sources/EngramLib/EngramLib.swift`: 1 line(s)
-- `packages/libs/EngramLib/rust/src/lib.rs`: 1 line(s)
-- `packages/libs/IntellectusLib/Package.swift`: 2 line(s)
-- `packages/libs/IntellectusLib/Sources/IntellectusLib/Intellectus.swift`: 1 line(s)
-- `packages/libs/IntellectusLib/Sources/IntellectusLib/RecentWindowSink.swift`: 3 line(s)
-- `packages/libs/IntellectusLib/rust/src/global.rs`: 1 line(s)
-- `packages/libs/IntellectusLib/rust/src/holder.rs`: 1 line(s)
+- `packages/libs/ContextDistillLib/Sources/ContextDistillLib/LLMLinguaSelection.swift`: 1 line(s)
+- `packages/libs/ContextDistillLib/rust/src/converter.rs`: 1 line(s)
+- `packages/libs/ContextDistillLib/rust/src/terms/is_query_stopword.rs`: 2 line(s)
+- `packages/libs/ContextDistillLib/rust/tests/learned_compression_join/vector_file.rs`: 1 line(s)
+- `packages/libs/EngramLib/README.md`: 3 line(s)
+- `packages/libs/EngramLib/docs/INTERFACE_DOCTRINE.md`: 1 line(s)
+- `packages/libs/IntellectusLib/Sources/IntellectusLib/RecentWindowSink.swift`: 4 line(s)
+- `packages/libs/IntellectusLib/Sources/IntellectusLib/StatsSink.swift`: 1 line(s)
 - `packages/libs/IntellectusLib/rust/src/lib.rs`: 1 line(s)
-- `packages/libs/IntellectusLib/rust/src/sample.rs`: 6 line(s)
-- `packages/libs/IntellectusLib/rust/src/window.rs`: 3 line(s)
+- `packages/libs/IntellectusLib/rust/src/window.rs`: 2 line(s)
 - `packages/libs/IntellectusLib/rust/tests/intellectus_lib_tests.rs`: 1 line(s)
-- `packages/libs/SubstrateKernel/Sources/SubstrateKernel/PortableKernel.swift`: 2 line(s)
-- `packages/libs/SubstrateKernel/Tests/SubstrateKernelTests/KernelTelemetryTests.swift`: 2 line(s)
-- `packages/libs/SubstrateKernel/rust/src/kernel.rs`: 1 line(s)
-- `packages/libs/SubstrateLib/Package.swift`: 1 line(s)
-- `packages/libs/SubstrateLib/Sources/SubstrateLib/AuditGate.swift`: 1 line(s)
-- `packages/libs/SubstrateLib/Sources/SubstrateLib/SubstrateLibTelemetry.swift`: 2 line(s)
+- `packages/libs/SubstrateKernel/CHANGELOG.md`: 3 line(s)
+- `packages/libs/SubstrateKernel/README.md`: 3 line(s)
+- `packages/libs/SubstrateKernel/Sources/SubstrateKernel/FloatVecOps.swift`: 1 line(s)
+- `packages/libs/SubstrateKernel/Tests/SubstrateKernelTests/HammingNNConformanceVectorTests.swift`: 1 line(s)
+- `packages/libs/SubstrateLib/README.md`: 2 line(s)
 - `packages/libs/SubstrateLib/Sources/SubstrateLib/Verbs.swift`: 1 line(s)
-- `packages/libs/SubstrateLib/Tests/SubstrateLibConformanceTests/WireFormatConformanceTests.swift`: 1 line(s)
-- `packages/libs/SubstrateLib/Tests/SubstrateLibTests/SubstrateLibTelemetryTests.swift`: 1 line(s)
-- `packages/libs/SubstrateLib/Tests/SubstrateLibTests/VerbsTests.swift`: 1 line(s)
-- `packages/libs/SubstrateLib/rust/src/substrate_lib_telemetry.rs`: 2 line(s)
-- `packages/libs/SubstrateLib/rust/src/verbs.rs`: 8 line(s)
+- `packages/libs/SubstrateLib/Tests/SubstrateLibTests/VerbsParityVectorTests.swift`: 1 line(s)
+- `packages/libs/SubstrateLib/rust/src/row_state/check_forbidden_combinations.rs`: 1 line(s)
+- `packages/libs/SubstrateLib/rust/src/verbs/substrate/substrate_impl.rs`: 1 line(s)
 - `packages/libs/SubstrateML/Package.swift`: 1 line(s)
+- `packages/libs/SubstrateML/README.md`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/AmbientSampleRow.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/AnomalyDetection.swift`: 1 line(s)
-- `packages/libs/SubstrateML/Sources/SubstrateML/AssociationRuleMining.swift`: 2 line(s)
-- `packages/libs/SubstrateML/Sources/SubstrateML/ConceptImplications.swift`: 1 line(s)
-- `packages/libs/SubstrateML/Sources/SubstrateML/ConflictCue.swift`: 4 line(s)
-- `packages/libs/SubstrateML/Sources/SubstrateML/DistillationPipeline.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/ConflictCue+Evaluate.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/ConflictCue+Tokens.swift`: 3 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/ConflictCue.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/CoreLocationExtractor.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/CoreLocationSample.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/DistillationScorer.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/EventKitExtractor.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/EventKitSample.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/FeatureExtractors.swift`: 4 line(s)
-- `packages/libs/SubstrateML/Sources/SubstrateML/FormalConceptAnalysis.swift`: 2 line(s)
-- `packages/libs/SubstrateML/Sources/SubstrateML/MomentSummary.swift`: 1 line(s)
-- `packages/libs/SubstrateML/Sources/SubstrateML/PairingHandshake.swift`: 2 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/FeatureNarrowing.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/HealthKitExtractor.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/HealthKitSample.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/RandomWalks+Sampling.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/RandomWalks.swift`: 2 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/RowAttributeView.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/Sampling+Gamma.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Sources/SubstrateML/Sampling.swift`: 2 line(s)
-- `packages/libs/SubstrateML/Sources/SubstrateML/TemporalCausalityFold.swift`: 4 line(s)
-- `packages/libs/SubstrateML/Tests/SubstrateMLTests/AssociationRuleMiningTests.swift`: 2 line(s)
-- `packages/libs/SubstrateML/Tests/SubstrateMLTests/CommunityDetectionTests.swift`: 2 line(s)
-- `packages/libs/SubstrateML/Tests/SubstrateMLTests/ConflictCueTests.swift`: 1 line(s)
-- `packages/libs/SubstrateML/Tests/SubstrateMLTests/DeltaFeatureExtractorTests.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/ScreenTimeExtractor.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/ScreenTimeSample.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/StabilityEstimator.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/StreamSourceFlag.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/SystemTelemetryExtractor.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/SystemTelemetrySample.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Sources/SubstrateML/TemporalCausalityFold+LagBucket.swift`: 1 line(s)
+- `packages/libs/SubstrateML/Tests/SubstrateMLTests/ConflictCueTests.swift`: 3 line(s)
 - `packages/libs/SubstrateML/Tests/SubstrateMLTests/FeatureExtractorsTests.swift`: 1 line(s)
-- `packages/libs/SubstrateML/Tests/SubstrateMLTests/GlobalTestLock.swift`: 1 line(s)
 - `packages/libs/SubstrateML/Tests/SubstrateMLTests/SamplingTests.swift`: 1 line(s)
-- `packages/libs/SubstrateML/rust/src/apriori_mining.rs`: 3 line(s)
-- `packages/libs/SubstrateML/rust/src/association_rule_mining.rs`: 5 line(s)
-- `packages/libs/SubstrateML/rust/src/conflict_cue.rs`: 9 line(s)
-- `packages/libs/SubstrateML/rust/src/delta_feature_extractor.rs`: 3 line(s)
-- `packages/libs/SubstrateML/rust/src/distillation_pipeline.rs`: 4 line(s)
-- `packages/libs/SubstrateML/rust/src/distillation_scorer.rs`: 7 line(s)
+- `packages/libs/SubstrateML/rust/src/conflict_cue.rs`: 2 line(s)
+- `packages/libs/SubstrateML/rust/src/conflict_cue/evaluate.rs`: 1 line(s)
+- `packages/libs/SubstrateML/rust/src/conflict_cue/has_marker.rs`: 2 line(s)
+- `packages/libs/SubstrateML/rust/src/conflict_cue/strip_negation.rs`: 1 line(s)
+- `packages/libs/SubstrateML/rust/src/conflict_cue/thresholds.rs`: 1 line(s)
+- `packages/libs/SubstrateML/rust/src/distillation_scorer/distillation_scorer_impl.rs`: 1 line(s)
 - `packages/libs/SubstrateML/rust/src/feature_extractors.rs`: 1 line(s)
-- `packages/libs/SubstrateML/rust/src/formal_concept_analysis.rs`: 3 line(s)
-- `packages/libs/SubstrateML/rust/src/lattice_distance.rs`: 1 line(s)
-- `packages/libs/SubstrateML/rust/src/row_attribute_view.rs`: 4 line(s)
-- `packages/libs/SubstrateML/rust/src/sampling.rs`: 4 line(s)
-- `packages/libs/SubstrateML/rust/src/shingle_similarity.rs`: 1 line(s)
-- `packages/libs/SubstrateML/rust/src/temporal_causality_fold.rs`: 2 line(s)
-- `packages/libs/SubstrateML/rust/src/tier_query.rs`: 5 line(s)
-- `packages/libs/SubstrateML/rust/tests/viz_graph_signals_tests.rs`: 2 line(s)
-- `packages/libs/SubstrateTypes/Sources/SubstrateTypes/BlockMask.swift`: 1 line(s)
-- `packages/libs/SubstrateTypes/Sources/SubstrateTypes/CountVector256.swift`: 1 line(s)
-- `packages/libs/SubstrateTypes/Sources/SubstrateTypes/GSetAuditLog.swift`: 4 line(s)
-- `packages/libs/SubstrateTypes/Sources/SubstrateTypes/HLC.swift`: 2 line(s)
+- `packages/libs/SubstrateML/rust/src/formal_concept_analysis/stability_estimator.rs`: 1 line(s)
+- `packages/libs/SubstrateML/rust/src/row_attribute_view.rs`: 1 line(s)
+- `packages/libs/SubstrateML/rust/src/sampling.rs`: 1 line(s)
+- `packages/libs/SubstrateTypes/README.md`: 1 line(s)
 - `packages/libs/SubstrateTypes/Sources/SubstrateTypes/LatticeAnchor.swift`: 1 line(s)
 - `packages/libs/SubstrateTypes/Sources/SubstrateTypes/RecallTypes.swift`: 1 line(s)
-- `packages/libs/SubstrateTypes/Sources/SubstrateTypes/RowBitmaps.swift`: 1 line(s)
 - `packages/libs/SubstrateTypes/Sources/SubstrateTypes/SimHash.swift`: 1 line(s)
 - `packages/libs/SubstrateTypes/Tests/SubstrateTypesTests/CountVector256Tests.swift`: 1 line(s)
 - `packages/libs/SubstrateTypes/Tests/SubstrateTypesTests/Fingerprint256CombinatorsTests.swift`: 1 line(s)
-- `packages/libs/SubstrateTypes/rust/src/block_mask.rs`: 4 line(s)
-- `packages/libs/SubstrateTypes/rust/src/gset.rs`: 5 line(s)
-- `packages/libs/SubstrateTypes/rust/src/lattice_anchor.rs`: 1 line(s)
-- `packages/libs/SubstrateTypes/rust/src/recall_types.rs`: 11 line(s)
-- `packages/libs/SubstrateTypes/rust/src/row_bitmaps.rs`: 10 line(s)
-- `packages/libs/SubstrateTypes/rust/src/simhash.rs`: 1 line(s)
+- `packages/libs/SubstrateTypes/rust/src/or_reduce.rs`: 1 line(s)
+- `packages/libs/SubstrateTypes/rust/src/recall_types/distance_breakdown.rs`: 1 line(s)
+- `packages/libs/SubstrateTypes/rust/src/simhash/fingerprint_from_subhashes.rs`: 1 line(s)
 
 ## Dependency Rewrites
 

@@ -9,8 +9,10 @@ let package = Package(
         .iOS(.v26),
     ],
     products: [
+        .library(name: "ContextDistillLib", targets: ["ContextDistillLib"]),
         .library(name: "EngramLib", targets: ["EngramLib"]),
         .library(name: "IntellectusLib", targets: ["IntellectusLib"]),
+        .library(name: "MootProductIdentity", targets: ["MootProductIdentity"]),
         .library(name: "SubstrateKernel", targets: ["SubstrateKernel"]),
         .library(name: "SubstrateLib", targets: ["SubstrateLib"]),
         .library(name: "SubstrateML", targets: ["SubstrateML"]),
@@ -20,6 +22,24 @@ let package = Package(
 
     ],
     targets: [
+        .target(
+            name: "ContextDistillLib",
+            dependencies: ["MootProductIdentity"],
+            path: "packages/libs/ContextDistillLib/Sources/ContextDistillLib"
+        ),
+        .testTarget(
+            name: "ContextDistillLibTests",
+            dependencies: ["ContextDistillLib"],
+            path: "packages/libs/ContextDistillLib/Tests/ContextDistillLibTests",
+            exclude: ["Oracle"],
+            resources: [.copy("Vectors")]
+        ),
+        .testTarget(
+            name: "ContextDistillLibValidationTests",
+            dependencies: ["ContextDistillLib"],
+            path: "packages/libs/ContextDistillLib/Tests/Validation/ContextDistillLibValidationTests",
+            resources: [.copy("Vectors")]
+        ),
         .target(
             name: "EngramLib",
             dependencies: ["SubstrateTypes", "SubstrateKernel"],
@@ -40,6 +60,25 @@ let package = Package(
             path: "packages/libs/IntellectusLib/Tests/IntellectusLibTests"
         ),
         .target(
+            name: "MootProductIdentity",
+            path: "packages/libs/MootProductIdentity/Sources/MootProductIdentity"
+        ),
+        .target(
+            name: "MootProductIdentityTestSupport",
+            path: "packages/libs/MootProductIdentity/Tests/Support/MootProductIdentityTestSupport"
+        ),
+        .testTarget(
+            name: "MootProductIdentityTests",
+            dependencies: ["MootProductIdentity", "MootProductIdentityTestSupport"],
+            path: "packages/libs/MootProductIdentity/Tests/MootProductIdentityTests",
+            resources: [.copy("../../Fixtures/product_identity.json")]
+        ),
+        .testTarget(
+            name: "MootProductIdentityIntegrationTests",
+            dependencies: ["MootProductIdentity", "MootProductIdentityTestSupport"],
+            path: "packages/libs/MootProductIdentity/Tests/Integration/MootProductIdentityIntegrationTests"
+        ),
+        .target(
             name: "SubstrateKernel",
             dependencies: ["SubstrateTypes", "IntellectusLib"],
             path: "packages/libs/SubstrateKernel/Sources/SubstrateKernel"
@@ -48,6 +87,11 @@ let package = Package(
             name: "SubstrateKernelTests",
             dependencies: ["SubstrateKernel", "SubstrateTypes", "IntellectusLib"],
             path: "packages/libs/SubstrateKernel/Tests/SubstrateKernelTests"
+        ),
+        .testTarget(
+            name: "SubstrateKernelIntegrationTests",
+            dependencies: ["SubstrateKernel"],
+            path: "packages/libs/SubstrateKernel/Tests/Integration/SubstrateKernelIntegrationTests"
         ),
         .target(
             name: "SubstrateLib",
@@ -59,20 +103,20 @@ let package = Package(
             dependencies: ["SubstrateLib", "SubstrateTypes", "SubstrateKernel", "SubstrateML", "IntellectusLib"],
             path: "packages/libs/SubstrateLib/Tests/SubstrateLibTests"
         ),
-        .testTarget(
-            name: "SubstrateLibConformanceTests",
-            dependencies: ["SubstrateLib", "SubstrateTypes", "SubstrateKernel", "SubstrateML"],
-            path: "packages/libs/SubstrateLib/Tests/SubstrateLibConformanceTests"
-        ),
         .target(
             name: "SubstrateML",
-            dependencies: ["SubstrateTypes", "SubstrateKernel", "IntellectusLib"],
+            dependencies: ["SubstrateTypes", "SubstrateKernel", "IntellectusLib", "ContextDistillLib"],
             path: "packages/libs/SubstrateML/Sources/SubstrateML"
         ),
         .testTarget(
             name: "SubstrateMLTests",
-            dependencies: ["SubstrateML", "SubstrateTypes", "SubstrateKernel", "IntellectusLib"],
+            dependencies: ["SubstrateML", "SubstrateTypes", "SubstrateKernel", "IntellectusLib", "ContextDistillLib"],
             path: "packages/libs/SubstrateML/Tests/SubstrateMLTests"
+        ),
+        .testTarget(
+            name: "SubstrateMLIntegrationTests",
+            dependencies: ["SubstrateML"],
+            path: "packages/libs/SubstrateML/Tests/Integration/SubstrateMLIntegrationTests"
         ),
         .target(
             name: "SubstrateTypes",

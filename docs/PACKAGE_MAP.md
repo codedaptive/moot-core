@@ -9,6 +9,8 @@ source tree.
 | `IntellectusLib` | Telemetry value types and sink contracts | `IntellectusLib` | `intellectus-lib` | [overview](../packages/libs/IntellectusLib/docs/OVERVIEW.md) · [details](../packages/libs/IntellectusLib/docs/DETAILS.md) · [agent map](../packages/libs/IntellectusLib/docs/AGENT_MAP.md) |
 | `SubstrateTypes` | Shared substrate rows, bitmaps, clocks, and audit values | `SubstrateTypes` | `substrate-types` | [overview](../packages/libs/SubstrateTypes/docs/OVERVIEW.md) · [details](../packages/libs/SubstrateTypes/docs/DETAILS.md) · [agent map](../packages/libs/SubstrateTypes/docs/AGENT_MAP.md) |
 | `SubstrateKernel` | Deterministic hot-path primitives and bitmap operations | `SubstrateKernel` | `substrate-kernel` | [overview](../packages/libs/SubstrateKernel/docs/OVERVIEW.md) · [details](../packages/libs/SubstrateKernel/docs/DETAILS.md) · [agent map](../packages/libs/SubstrateKernel/docs/AGENT_MAP.md) |
+| `MootProductIdentity` | Product identity constants spelled once — paths, logging subsystem, bundle identifiers | `MootProductIdentity` | `moot-product-identity` | [overview](../packages/libs/MootProductIdentity/docs/OVERVIEW.md) · [details](../packages/libs/MootProductIdentity/docs/DETAILS.md) · [agent map](../packages/libs/MootProductIdentity/docs/AGENT_MAP.md) |
+| `ContextDistillLib` | The distillation converter SubstrateML and GeniusLocusKit build on | `ContextDistillLib` | `context-distill-lib` | [overview](../packages/libs/ContextDistillLib/docs/OVERVIEW.md) · [details](../packages/libs/ContextDistillLib/docs/DETAILS.md) · [agent map](../packages/libs/ContextDistillLib/docs/AGENT_MAP.md) |
 | `SubstrateML` | Learning, graph, signal, and ranking algorithms | `SubstrateML` | `substrate-ml` | [overview](../packages/libs/SubstrateML/docs/OVERVIEW.md) · [details](../packages/libs/SubstrateML/docs/DETAILS.md) · [agent map](../packages/libs/SubstrateML/docs/AGENT_MAP.md) |
 | `SubstrateLib` | Legal write gate, verbs, lifecycle, and integrity rules | `SubstrateLib` | `substrate-lib` | [overview](../packages/libs/SubstrateLib/docs/OVERVIEW.md) · [details](../packages/libs/SubstrateLib/docs/DETAILS.md) · [agent map](../packages/libs/SubstrateLib/docs/AGENT_MAP.md) |
 | `EngramLib` | Typed 256-bit fingerprints and distance math | `EngramLib` | `engram-lib` | [overview](../packages/libs/EngramLib/docs/OVERVIEW.md) · [details](../packages/libs/EngramLib/docs/DETAILS.md) · [agent map](../packages/libs/EngramLib/docs/AGENT_MAP.md) |
@@ -22,9 +24,11 @@ source tree.
 
 ## Loaded paths
 
+- `packages/libs/MootProductIdentity`
 - `packages/libs/IntellectusLib`
 - `packages/libs/SubstrateTypes`
 - `packages/libs/SubstrateKernel`
 - `packages/libs/SubstrateML`
+- `packages/libs/ContextDistillLib`
 - `packages/libs/SubstrateLib`
 - `packages/libs/EngramLib`

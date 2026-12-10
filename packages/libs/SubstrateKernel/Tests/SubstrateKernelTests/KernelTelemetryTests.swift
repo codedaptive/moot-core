@@ -1,9 +1,6 @@
 // KernelTelemetryTests.swift
 //
-// PortableKernel.kernelForCurrentPlatform() in SUBSTRATE_REPORT_001.
-//
-// Mirrors the core Rust telemetry sections in
-// rust/tests/kernel_telemetry_tests.rs, and adds the Swift
+// Tests for the IntellectusLib telemetry emitted by PortableKernel.kernelForCurrentPlatform().
 //
 // §1 Disabled gate: with monitoring OFF, no metric is emitted and
 //    the factory still returns the correct kernel.
