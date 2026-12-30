@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The regex class sections: every code point against the oracle's word and digit
 //! class ranges.
 

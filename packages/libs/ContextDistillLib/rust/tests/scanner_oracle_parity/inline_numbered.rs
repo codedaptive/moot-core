@@ -1,3 +1,4 @@
+// codechi:test zit
 //! INLINE_NUMBERED_RE parity with the oracle.
 
 use super::support::span;

@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Pins the `Display` text of `SubstrateError` (`substrate_lib::verbs`, rust/src/verbs/substrate_error.rs).
 //!
 //! These strings are developer-facing error descriptions, not UI text. They are ASCII

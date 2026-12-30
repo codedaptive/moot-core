@@ -1,3 +1,4 @@
+// codechi:test zit
 // Over 150 lines: jaccard's whole test module, kept in one file so test IDs stay jaccard::tests::<name>.
 
 use super::*;

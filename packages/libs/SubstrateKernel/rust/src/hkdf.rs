@@ -20,10 +20,12 @@
 //   Keys longer than 64 bytes are SHA-256-hashed first (RFC 2104 §2).
 
 mod derive_key;
+mod derive_key_with_byte_salt;
 mod expand;
 mod extract;
 mod hmac;
 pub use derive_key::derive_key;
+pub use derive_key_with_byte_salt::derive_key_with_byte_salt;
 pub(crate) use expand::expand;
 pub(crate) use extract::extract;
 pub use hmac::hmac;

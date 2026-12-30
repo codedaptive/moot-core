@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The same synthetic Python-oracle representations are consumed by Swift.
 use context_distill_lib::complete_content::{
     CompleteContentReducer, ReferenceExpansionLimits, REPEAT_LEGEND, VISIBLE_NOTICE,

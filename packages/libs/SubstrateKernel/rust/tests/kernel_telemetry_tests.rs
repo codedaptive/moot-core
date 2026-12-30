@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Kernel telemetry integration tests.
 //!
 //!   §1 Disabled gate: no metric emitted when monitoring is OFF.

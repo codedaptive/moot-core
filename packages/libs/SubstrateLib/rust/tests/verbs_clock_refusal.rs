@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Audit-clock refusal vectors, paired by name with the Swift verb tests.
 
 use crate::support::{anchor, assert_refused, capture, fingerprint, populated, snapshot, ESTATE};

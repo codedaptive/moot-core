@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Exact rendering of a non-whitespace gap inside one peer turn.
 
 use context_distill_lib::atoms::IntentAtom;

@@ -1,3 +1,4 @@
+// codechi:test rit
 use substrate_kernel::kernel::{KernelKind, PortableKernel, ScalarKernel, SubstrateKernel};
 use substrate_types::{
     count_vector::CountVector256, fingerprint256::Fingerprint256,

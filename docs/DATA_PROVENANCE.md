@@ -3,10 +3,10 @@
 
 This venue contains package source loaded by the public-library publisher.
 
-- Venue release: `v1.1.9`
+- Venue release: `v1.2.0`
 - Canonical source repository: `mootx01-ee`
-- Canonical source commit: `8c2f79240631437d40050dd0a45a9443931aba5c`
-- Source snapshot date: `2026-12-12T07:58:13-06:00`
+- Canonical source commit: `d178a5af4da369be5ebf84c1d378e150a2e596cc`
+- Source snapshot date: `2026-12-29T15:07:07-06:00`
 - Publisher: `scripts/lib_publish/publish-libraries.py`
 - Venue license: Apache-2.0, subject to any exception recorded in
   [`LICENSES_THIRD_PARTY.md`](LICENSES_THIRD_PARTY.md)
@@ -28,6 +28,7 @@ This venue contains package source loaded by the public-library publisher.
 |---|---|---|
 | [`packages/libs/MootProductIdentity/Fixtures/product_identity.json`](../packages/libs/MootProductIdentity/Fixtures/product_identity.json) | test/conformance vector | `372e9853fce343bb6809703e9c44a94bb8e9fd17b43ec25d3d893d27a424136f` |
 | [`packages/libs/SubstrateTypes/Tests/Conformance/epoch_millis_rounding.json`](../packages/libs/SubstrateTypes/Tests/Conformance/epoch_millis_rounding.json) | test/conformance vector | `b727abb554419cc0a1d12cbf4eae521dfc3489e1346b5a4fbf37528891d7f7e5` |
+| [`packages/libs/SubstrateTypes/Tests/Conformance/json_whole_number.json`](../packages/libs/SubstrateTypes/Tests/Conformance/json_whole_number.json) | test/conformance vector | `6f485736afe1f8a7f23e991ff16fc4f3f566a6db220a79823cc65fd65d891ba7` |
 | [`packages/libs/SubstrateML/Tests/SharedVectors/ambient_narrowing.tsv`](../packages/libs/SubstrateML/Tests/SharedVectors/ambient_narrowing.tsv) | test/conformance vector | `ea6ecd6c6a096853d7026b32314f44089f2a8cad216ca0cee4c4947bf7430917` |
 | [`packages/libs/SubstrateML/Tests/SharedVectors/delta_feature_shared_vectors.tsv`](../packages/libs/SubstrateML/Tests/SharedVectors/delta_feature_shared_vectors.tsv) | test/conformance vector | `30ac256eb942e899bd93698ac75a78d3a086d0db0e717ccc43fc5045c025dd43` |
 | [`packages/libs/SubstrateML/Tests/SharedVectors/ppmi_hand_computed.tsv`](../packages/libs/SubstrateML/Tests/SharedVectors/ppmi_hand_computed.tsv) | test/conformance vector | `92730e9f4758e344b171df74beef18a2a4733e8de13d2aa588cab3d17f04db50` |

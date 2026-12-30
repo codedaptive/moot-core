@@ -97,6 +97,7 @@ Adding methods to `EngramLib` or `Session` is additive. Removing or changing a s
 
 ## See also
 
-- `docs/INTERFACE_DOCTRINE.md`: rules for downstream consumers
+- the `engramkit-product` skill (installed by the agent catalog): product-integration skill
+- `../../../docs/reference/ENGRAMLIB_INTERFACE_DOCTRINE.md`: rules for downstream consumers
 - `../../../docs/reference/ENGRAMLIB_INTERFACE.md` and `../../../docs/reference/ENGRAMLIB_SPEC.md`: contract documents
 - `../SubstrateTypes/` and `../SubstrateKernel/`: the substrate packages EngramLib consumes

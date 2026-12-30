@@ -1,3 +1,4 @@
+// codechi:test zit
 // Over 150 lines: count_vector's whole test module, kept in one file so test IDs stay count_vector::tests::<name>.
 
 use super::*;

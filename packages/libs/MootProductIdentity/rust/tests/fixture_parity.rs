@@ -1,3 +1,4 @@
+// codechi:test zut
 // fixture_parity.rs — fixture parity and the Keychain literal pin.
 //
 // `Fixtures/product_identity.json` is the shared fixture both ports read. The

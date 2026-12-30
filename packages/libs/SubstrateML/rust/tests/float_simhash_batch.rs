@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Batch equivalence: `float_simhash::project_batch(vectors, seed)` returns one
 //! entry per input, and entry `i` equals `float_simhash::project(vectors[i], seed)`
 //! bit for bit. Empty slices project to `Fingerprint256::ZERO` on both paths.

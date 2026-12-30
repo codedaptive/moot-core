@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Atoms: speaker-turn parsing with a U+001F lead.
 
 use context_distill_lib::atoms::{speaker_turns, SpeakerTurn};

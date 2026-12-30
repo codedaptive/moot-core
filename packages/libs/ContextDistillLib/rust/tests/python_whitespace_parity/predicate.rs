@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The whitespace predicate and `py_strip`.
 
 use super::support::PYTHON_ISSPACE;

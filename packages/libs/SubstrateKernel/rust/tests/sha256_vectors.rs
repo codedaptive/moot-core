@@ -1,3 +1,4 @@
+// codechi:test zit
 //! SHA-256 conformance for SubstrateKernel: the audit content-ID preimage and the
 //! RFC 6234 test vectors.
 //!

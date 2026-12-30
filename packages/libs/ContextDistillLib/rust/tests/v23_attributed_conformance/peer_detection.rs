@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Peer-dialogue detection: the strict topology thresholds, fences and document exchange.
 
 use super::support::{distill, mode};

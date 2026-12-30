@@ -1,3 +1,4 @@
+// codechi:test rit
 // Narrowing table for the ambient feature extractors. Every scaled feature value,
 // including NaN,
 // the infinities and out-of-range values, must land in the subhash word the

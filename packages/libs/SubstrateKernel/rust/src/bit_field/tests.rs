@@ -1,3 +1,4 @@
+// codechi:test zit
 // bit_field/tests.rs: unit tests of the bit_field primitives.
 
 use super::*;

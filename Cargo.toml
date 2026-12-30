@@ -19,3 +19,4 @@ repository = "https://github.com/codedaptive/moot-core"
 
 [workspace.dependencies]
 serde_json = { version = "1", features = ["float_roundtrip"] }
+rusqlite = { version = "0.44", default-features = false, features = ["cache", "sqlcipher", "limits", "modern_sqlite"] }

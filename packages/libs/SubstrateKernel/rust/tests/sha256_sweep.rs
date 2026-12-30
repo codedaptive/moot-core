@@ -1,3 +1,4 @@
+// codechi:test zit
 //! SHA-256 length sweep and large-input digest for SubstrateKernel's Rust port.
 //!
 //! The input family is `sweep_input(n)`: n bytes, byte i equal to `(i % 251) as u8`.

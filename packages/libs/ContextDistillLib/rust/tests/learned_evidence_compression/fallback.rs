@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The deterministic strategy and every fallback path: provider failure, required mode,
 //! the complete-source policy and invalid scores.
 

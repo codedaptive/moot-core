@@ -1,3 +1,4 @@
+// codechi:test zit
 //! G16 oracle tests for the Python text helpers.
 
 // Expectations come from Tests/ContextDistillLibTests/Vectors/g16-oracle-parity.json,

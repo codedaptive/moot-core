@@ -1,3 +1,4 @@
+// codechi:test rit
 // verbs_parity_vectors.rs
 //
 // Cross-port parity vectors for the `Substrate` verb driver

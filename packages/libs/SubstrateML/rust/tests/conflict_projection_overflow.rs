@@ -1,3 +1,4 @@
+// codechi:test zut
 //! DCP normalizer overflow rejection. Every implementation must give the same
 //! nothing/something answer; an input accepted by one and refused by another is a
 //! conformance break at exactly the values an attacker picks.

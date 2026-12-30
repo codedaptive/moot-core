@@ -16,7 +16,16 @@ mod load_from_file;
 mod parse_settings;
 mod seed_defaults_if_absent;
 mod write_values;
+mod setting_value;
+mod setting_value_from_string;
+mod setting_value_from_str;
+mod setting_value_from_bool;
+mod setting_value_into_json;
 mod remove_values;
+mod read_config_root;
+mod encode_and_write;
+mod set_at_paths;
+mod write_nested_values;
 
 pub use product_settings::ProductSettings;
 pub use default_models_release_catalog::DEFAULT_MODELS_RELEASE_CATALOG;
@@ -25,7 +34,9 @@ pub(crate) use load_from_file::load_from_file;
 pub(crate) use parse_settings::parse_settings;
 pub use seed_defaults_if_absent::seed_defaults_if_absent;
 pub use write_values::write_values;
+pub use setting_value::SettingValue;
 pub use remove_values::remove_values;
+pub use write_nested_values::write_nested_values;
 
 /// The refusal for `config.json` bytes the readability rule refuses (SPEC B-8a):
 /// empty or whitespace-only text, text that is not JSON, a byte-order mark,

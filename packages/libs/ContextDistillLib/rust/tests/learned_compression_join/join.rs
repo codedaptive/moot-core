@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Every join case matches the vector file.
 
 use super::check_case::check_case;

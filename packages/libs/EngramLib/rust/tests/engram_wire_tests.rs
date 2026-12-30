@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Proves the wire, block and zero surface of `Engram` is reachable through
 //! `engram_lib` alone: these tests import nothing from `substrate_types`.
 //! Twins of the Swift suite's wire tests, paired by name.

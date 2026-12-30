@@ -1,3 +1,4 @@
+// codechi:test rit
 // distillation_conformance.rs
 //
 // Cross-language conformance gate for the SubstrateML distillation pipeline.

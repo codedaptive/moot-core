@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The label vector file loads with one parsed case per entry, each with a rule these
 //! tests read.
 

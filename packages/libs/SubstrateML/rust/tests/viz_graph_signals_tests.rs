@@ -1,3 +1,4 @@
+// codechi:test rit
 // viz_graph_signals_tests.rs
 //
 // Integration tests for the VizGraph telemetry emit wired into

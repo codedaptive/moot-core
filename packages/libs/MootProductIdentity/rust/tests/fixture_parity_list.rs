@@ -1,3 +1,4 @@
+// codechi:test zut
 // Gap-vector check of the fixture parity list scanner. The check against the
 // crate's real sources is in tests/integration/fixture_parity_list.rs.
 

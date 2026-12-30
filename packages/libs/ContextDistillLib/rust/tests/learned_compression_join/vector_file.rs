@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The vector file loads with one parsed case per entry.
 
 use super::parse_suite::parse_suite;

@@ -1,3 +1,4 @@
+// codechi:test zit
 use substrate_kernel::int8_vec;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! IntellectusLib conformance tests.
 //!
 //!   §1 Gating: disabled → argument expression never evaluated

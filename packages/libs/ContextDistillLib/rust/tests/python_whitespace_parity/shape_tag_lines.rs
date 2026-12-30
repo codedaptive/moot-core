@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Shape classifier tag-line parsing with a U+001F lead.
 
 use super::support::{expected_four_turn_dialogue, four_turn_transcript};

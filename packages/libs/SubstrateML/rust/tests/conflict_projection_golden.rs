@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Golden corpus. The hardcoded literals here pin byte-identical canonical
 //! values, outcome classes, reason codes, and stable identities across
 //! implementations. Ledger cases (SUBSTRATEML_SPEC § 5.29): F01–F05,

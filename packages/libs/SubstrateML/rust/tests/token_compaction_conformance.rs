@@ -1,3 +1,4 @@
+// codechi:test zit
 // token_compaction_conformance.rs
 //
 // Cross-language conformance gate for the §7.6 token-compaction transform

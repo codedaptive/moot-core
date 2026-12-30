@@ -30,19 +30,6 @@ import Foundation
 ///
 /// Uses the in-repo `SHA256` (FIPS 180-4) for both the HMAC inner and outer
 /// hashes. No CryptoKit dependency.
-///
-/// Secret intermediates are wiped with `secureZero` once they are no longer
-/// needed. `deriveKey` wipes the PRK. `expand` wipes every T(n), its `data`
-/// HMAC input buffer and the accumulator, except when `length` is a whole number
-/// of 32-byte blocks: the accumulator is then the returned key, which is
-/// caller-owned, and is not wiped. `hmac` wipes `k`, the `hashedKey` copy of a
-/// long key, `ipad`, `opad`, `innerInput`, `inner` and `outerInput`.
-///
-/// Only storage this module allocates and owns is wiped. Caller-owned inputs
-/// (`inputKeyMaterial`, `info`, and the `key` and `data` arguments of `hmac`)
-/// are never wiped, and the Swift runtime may hold copies of them. The salt is
-/// a fixed, public domain string and is not wiped. The returned key material is
-/// caller-owned; this module cannot wipe it.
 public enum GrantHKDF {
 
     // MARK: - RFC 5869 internals

@@ -2,7 +2,7 @@
 # Conformance
 
 This document records the executable conformance surface shipped in
-`moot-core` `v1.1.9`, generated from canonical source commit `8c2f79240631437d40050dd0a45a9443931aba5c`.
+`moot-core` `v1.2.0`, generated from canonical source commit `d178a5af4da369be5ebf84c1d378e150a2e596cc`.
 It replaces the venue-bootstrap placeholder; package source is loaded.
 
 ## Release gates
@@ -22,9 +22,9 @@ its loaded packages pass; this inventory does not stand in for their output.
 
 | Package | Swift test sources | Rust test sources | Named conformance/vector evidence |
 |---|---:|---:|---:|
-| `MootProductIdentity` | 11 | 10 | 1 |
+| `MootProductIdentity` | 19 | 13 | 1 |
 | `IntellectusLib` | 5 | 1 | 0 |
-| `SubstrateTypes` | 52 | 0 | 0 |
+| `SubstrateTypes` | 53 | 0 | 0 |
 | `SubstrateKernel` | 20 | 15 | 5 |
 | `SubstrateML` | 69 | 16 | 9 |
 | `ContextDistillLib` | 52 | 94 | 16 |

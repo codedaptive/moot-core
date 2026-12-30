@@ -1,3 +1,4 @@
+// codechi:test rit
 use substrate_kernel::hamming_nn;
 use substrate_types::{fingerprint256::Fingerprint256, hamming::ALL_BLOCKS};
 

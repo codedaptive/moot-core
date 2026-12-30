@@ -22,44 +22,11 @@
 //   (i) a removal the writer cannot reach (a config directory it cannot search, or a
 //       path that runs through a regular file) throws a WriteError, and no file changes.
 
+import CoreFoundation
 import Foundation
 import Testing
 @testable import MootProductIdentity
-
-/// The scratch directories one test creates. The test holds one instance and calls
-/// `removeAll()` from a `defer`, so every directory is removed on every exit path,
-/// including a failed expectation.
-private final class ScratchDirectories {
-    private var paths: [URL] = []
-
-    /// Creates an empty directory under the system temporary directory, named with
-    /// the `com.mootx01.settings-tests-` prefix, and records it for removal.
-    func makeDirectory() throws -> URL {
-        let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("com.mootx01.settings-tests-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        paths.append(dir)
-        return dir
-    }
-
-    /// Records a path the code under test may create (a link's target directory, for
-    /// example), so `removeAll()` removes it if it exists.
-    func track(_ url: URL) {
-        paths.append(url)
-    }
-
-    /// Removes every recorded path that exists. Owner write access is restored before
-    /// each removal: a directory a test set to mode 0555 cannot be emptied until it is
-    /// writable again. Paths that do not exist are skipped.
-    func removeAll() {
-        let fm = FileManager.default
-        for path in paths {
-            try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path.path)
-            try? fm.removeItem(at: path)
-        }
-        paths.removeAll()
-    }
-}
+import MootProductIdentityTestSupport
 
 @Suite("MootProductIdentity.Settings")
 struct SettingsTests {
@@ -179,12 +146,12 @@ struct SettingsTests {
         defer { scratch.removeAll() }
         let dir = try scratch.makeDirectory()
         let defaults = MootProductIdentity.Settings.load(configurationDirectory: dir)
-        let standard: [Int] = [defaults.mootaiIdleSeconds, defaults.mootaiMaximumRequests, defaults.mootaiLoadTimeoutSeconds]
-        #expect(standard == [120, 256, 600])
+        let standard: [Int] = [defaults.mootaiIdleSeconds, defaults.mootaiMaximumRequests]
+        #expect(standard == [120, 256])
         try writeConfig(#"{"mootai":{"idle_seconds":30,"maximum_requests":0,"load_timeout_seconds":true}}"#, to: dir)
         let set = MootProductIdentity.Settings.load(configurationDirectory: dir)
-        let read: [Int] = [set.mootaiIdleSeconds, set.mootaiMaximumRequests, set.mootaiLoadTimeoutSeconds]
-        #expect(read == [30, 256, 600])
+        let read: [Int] = [set.mootaiIdleSeconds, set.mootaiMaximumRequests]
+        #expect(read == [30, 256])
         try writeConfig(#"{"mootai":{"idle_seconds":"x"}}"#, to: dir)
         let malformed = MootProductIdentity.Settings.load(configurationDirectory: dir)
         #expect(malformed.mootaiIdleSeconds == 120)
@@ -1362,10 +1329,7 @@ struct SettingsTests {
         defer { scratch.removeAll() }
         let configDir = try scratch.makeDirectory()
         let config = configDir.appendingPathComponent("config.json")
-        let missingDir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("com.mootx01.settings-tests-absent-\(UUID().uuidString)", isDirectory: true)
-        // Tracked so that a write which wrongly creates the directory is cleaned up too.
-        scratch.track(missingDir)
+        let missingDir = configDir.appendingPathComponent("absent", isDirectory: true)
         let target = missingDir.appendingPathComponent("x.json")
         try makeLink(in: configDir, named: "config.json", to: target.path)
         #expect(!FileManager.default.fileExists(atPath: missingDir.path),

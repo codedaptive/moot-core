@@ -11,4 +11,7 @@ mod fixture_parity_list_scan;
 #[path = "../fixture_parity_table.rs"]
 mod fixture_parity_table;
 mod installed_share_tests;
+mod scratch_dir;
 mod settings_tests;
+mod write_nested_values_tests;
+mod write_values_boolean_tests;

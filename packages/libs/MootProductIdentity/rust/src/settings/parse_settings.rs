@@ -19,13 +19,12 @@ pub(crate) fn parse_settings(json: &str) -> ProductSettings {
         .filter(|s| !s.is_empty())
         .map(str::to_owned);
 
-    // `fact_extraction.*`: four optional strings; a non-string value reads as absent.
     let fe = root.get("fact_extraction");
     let fact_extraction_native_package = fe
         .and_then(|fe| fe.get("native_package")).and_then(|v| v.as_str())
         .filter(|s| !s.is_empty()).map(str::to_owned);
-    let fact_extraction_gguf = fe
-        .and_then(|fe| fe.get("gguf"))
+    let fact_extraction_onnx_asset = fe
+        .and_then(|fe| fe.get("onnx_asset"))
         .and_then(|v| v.as_str())
         .filter(|s| !s.is_empty())
         .map(str::to_owned);
@@ -64,18 +63,17 @@ pub(crate) fn parse_settings(json: &str) -> ProductSettings {
         context_distill_reference_expansion_max_ratio: distill_positive("reference_expansion_max_ratio", 64),
         daemon_stats_store,
         fact_extraction_native_package,
-        fact_extraction_gguf,
+        fact_extraction_onnx_asset,
         fact_extraction_tokenizer,
         fact_extraction_model_version,
         duty_fact_extraction_batch: duty_positive("fact_extraction_batch", 16) as usize,
         duty_subject_backfill_batch: duty_positive("subject_backfill_batch", 32) as usize,
         duty_fact_source_lease_seconds: duty_positive("fact_source_lease_seconds", 120),
-        duty_fact_extraction_cadence_seconds: duty_positive("fact_extraction_cadence_seconds", 300),
+        duty_fact_extraction_cadence_seconds: duty_positive("fact_extraction_cadence_seconds", 3600),
         duty_anomaly_sweep_chests: duty_positive("anomaly_sweep_chests", 8) as usize,
         duty_chest_rebin_batch: duty_positive("chest_rebin_batch", 1) as usize,
         mootai_idle_seconds: mootai_positive("idle_seconds", 120),
         mootai_maximum_requests: mootai_positive("maximum_requests", 256),
-        mootai_load_timeout_seconds: mootai_positive("load_timeout_seconds", 600),
         signal_log: root.get("signal_log").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).map(String::from),
         signal_log_run: root.get("signal_log_run").and_then(|v| v.as_str()).filter(|s| !s.is_empty()).map(String::from),
         models_release_catalog: root.get("models").and_then(|m| m.get("release_catalog")).and_then(|v| v.as_str())

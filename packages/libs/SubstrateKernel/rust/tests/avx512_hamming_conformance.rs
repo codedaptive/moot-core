@@ -1,3 +1,4 @@
+// codechi:test rit
 // avx512_hamming_conformance.rs
 //
 // Conformance tests for the AVX-512 VPOPCNTQ Hamming-NN backend.

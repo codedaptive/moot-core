@@ -1,14 +1,8 @@
 // installed_share_tests.rs — the installed-share resolver's own rules.
 
 use moot_product_identity::installed_share::{install_dir, model_search_dirs, models_dir, mootai_executable, share_dir};
+use crate::scratch_dir::tmp_dir;
 use std::path::{Path, PathBuf};
-
-fn scratch(label: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("installed-share-{label}-{}-{}", std::process::id(),
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-    std::fs::create_dir_all(&dir).unwrap();
-    dir.canonicalize().unwrap()
-}
 
 fn executable(path: &Path) -> PathBuf {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -16,29 +10,23 @@ fn executable(path: &Path) -> PathBuf {
     path.to_path_buf()
 }
 
-/// Existing literal /tmp inputs preserve the filesystem's canonical spelling.
 #[cfg(unix)]
 #[test]
 fn an_existing_literal_tmp_executable_preserves_the_canonical_install_directory() {
-    let name = format!("installed-share-literal-tmp-{}-{}", std::process::id(),
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos());
-    let root = Path::new("/tmp").join(&name);
-    std::fs::create_dir(&root).unwrap();
+    let root = crate::scratch_dir::tmp_dir_in(Path::new("/tmp"), "installed-share-literal-tmp");
     let cli = executable(&root.join("bin/mootx01"));
     let bundled = executable(&root.join("bin/Host.app/Contents/MacOS/host"));
     let actual = install_dir(&cli);
     let bundled_actual = install_dir(&bundled);
     #[cfg(target_os = "macos")]
     {
-        let expected = format!("/private/tmp/{name}/bin");
-        std::fs::remove_dir_all(&root).unwrap();
+        let expected = format!("/private/tmp/{}/bin", root.file_name().unwrap().to_str().unwrap());
         assert_eq!(actual.to_str().unwrap(), expected);
         assert_eq!(bundled_actual.to_str().unwrap(), expected);
     }
     #[cfg(not(target_os = "macos"))]
     {
         let expected = root.canonicalize().unwrap().join("bin");
-        std::fs::remove_dir_all(&root).unwrap();
         assert_eq!(actual, expected);
         assert_eq!(bundled_actual, expected);
     }
@@ -50,7 +38,8 @@ fn an_existing_literal_tmp_executable_preserves_the_canonical_install_directory(
 #[cfg(unix)]
 #[test]
 fn a_link_to_the_placed_binary_answers_the_placed_share() {
-    let root = scratch("link");
+    let base = tmp_dir("installed-share-link");
+    let root = base.canonicalize().unwrap();
     let placed = executable(&root.join("home/.mootx01/bin/mootx01"));
     let launcher = root.join("home/.local/bin/mootx01");
     std::fs::create_dir_all(launcher.parent().unwrap()).unwrap();
@@ -59,7 +48,6 @@ fn a_link_to_the_placed_binary_answers_the_placed_share() {
 
     let actual = share_dir(&launcher);
     let dirs = model_search_dirs("m", &root.join("config"), Some(&launcher));
-    std::fs::remove_dir_all(&root).unwrap();
     assert_eq!(actual, root.join("home/.mootx01/share/mootx01"));
     assert_eq!(dirs.last().unwrap(), &root.join("home/.mootx01/share/mootx01/models/m"));
 }
@@ -68,7 +56,8 @@ fn a_link_to_the_placed_binary_answers_the_placed_share() {
 /// bundle; any other executable to its own directory.
 #[test]
 fn a_bundle_executable_belongs_to_the_directory_holding_the_bundle() {
-    let root = scratch("bundle");
+    let base = tmp_dir("installed-share-bundle");
+    let root = base.canonicalize().unwrap();
     let cli = executable(&root.join("bin/mootx01"));
     let bundled = executable(&root.join("bin/Mootx01DaemonProvider.app/Contents/MacOS/Mootx01DaemonProvider"));
     let not_a_bundle = executable(&root.join("bin/Plain/Contents/MacOS/tool"));
@@ -76,7 +65,6 @@ fn a_bundle_executable_belongs_to_the_directory_holding_the_bundle() {
     let bundled_actual = install_dir(&bundled);
     let models_actual = models_dir(&bundled);
     let plain_actual = install_dir(&not_a_bundle);
-    std::fs::remove_dir_all(&root).unwrap();
     assert_eq!(cli_actual, root.join("bin"));
     assert_eq!(bundled_actual, root.join("bin"));
     assert_eq!(models_actual, root.join("share/mootx01/models"));
@@ -87,13 +75,13 @@ fn a_bundle_executable_belongs_to_the_directory_holding_the_bundle() {
 /// CLI in the install directory.
 #[test]
 fn the_cli_and_the_bundled_daemon_provider_resolve_the_same_mootai() {
-    let root = scratch("mootai");
+    let base = tmp_dir("installed-share-mootai");
+    let root = base.canonicalize().unwrap();
     let cli = executable(&root.join("bin/mootx01"));
     let bundled = executable(&root.join("bin/Mootx01DaemonProvider.app/Contents/MacOS/Mootx01DaemonProvider"));
     let expected = root.join("bin").join(if cfg!(windows) { "mootai.exe" } else { "mootai" });
     let cli_actual = mootai_executable(&cli);
     let bundled_actual = mootai_executable(&bundled);
-    std::fs::remove_dir_all(&root).unwrap();
     assert_eq!(cli_actual, expected);
     assert_eq!(bundled_actual, expected);
 }
@@ -102,7 +90,8 @@ fn the_cli_and_the_bundled_daemon_provider_resolve_the_same_mootai() {
 #[cfg(unix)]
 #[test]
 fn an_existing_relative_input_resolves_its_link_before_folding_dot_dot() {
-    let root = scratch("relative-link");
+    let base = tmp_dir("installed-share-relative-link");
+    let root = base.canonicalize().unwrap();
     std::fs::create_dir_all(root.join("b/sub")).unwrap();
     executable(&root.join("b/x/mootx01"));
     std::fs::create_dir_all(root.join("a")).unwrap();
@@ -113,7 +102,6 @@ fn an_existing_relative_input_resolves_its_link_before_folding_dot_dot() {
     let rooted = root.strip_prefix("/").unwrap();
     let input = PathBuf::from(format!("{}{}/a/link/../x/mootx01", "../".repeat(depth), rooted.display()));
     let actual = install_dir(&input);
-    std::fs::remove_dir_all(&root).unwrap();
     assert!(!folded_parent_exists);
     assert!(!input.is_absolute());
     assert_eq!(actual, root.join("b/x"));

@@ -1,3 +1,4 @@
+// codechi:test zit
 // Over 300 lines: gset's whole test module, kept in one file so test IDs stay gset::tests::<name>.
 
 use super::*;

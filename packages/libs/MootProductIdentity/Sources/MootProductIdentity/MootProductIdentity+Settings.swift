@@ -20,12 +20,6 @@ extension MootProductIdentity {
     /// ```json
     /// {
     ///   "daemon": { "stats_store": "<absolute-path>" },
-    ///   "fact_extraction": {
-    ///     "coreai_asset":     "<absolute path to a .aimodel directory>",
-    ///     "coreai_tokenizer": "<absolute path to a tokenizer file>",
-    ///     "model_version":    "<string>",
-    ///     "native_package":   "<string>"
-    ///   },
     ///   "context_distill": {
     ///     "reference_expansion_max_bytes": <int>,
     ///     "reference_expansion_max_ratio": <int>
@@ -38,16 +32,11 @@ extension MootProductIdentity {
     ///     "anomaly_sweep_chests": <int>,
     ///     "chest_rebin_batch": <int>
     ///   },
-    ///   "mootai": { "idle_seconds": <int>, "maximum_requests": <int>, "load_timeout_seconds": <int> },
+    ///   "mootai": { "idle_seconds": <int>, "maximum_requests": <int> },
     ///   "signal_log": "<path>", "signal_log_run": "<run id>",
     ///   "models": { "release_catalog": "<URL>" }
     /// }
     /// ```
-    /// `coreai_asset` and `coreai_tokenizer` point to CoreAI NuExtract model
-    /// files on the host. `model_version` is a free-form version string baked
-    /// into the extractor's recipe ID so changing the model clears extraction
-    /// debt estate-wide. The four `fact_extraction` keys resolve to `nil` when
-    /// absent or empty.
     /// `models.release_catalog` names the model release catalog
     /// (`modelsReleaseCatalogURL`).
     public struct Settings: Sendable {
@@ -69,23 +58,10 @@ extension MootProductIdentity {
 
         // MARK: Fact-extraction resolved values
 
-        /// Absolute path to the CoreAI NuExtract `.aimodel` directory
-        /// (`fact_extraction.coreai_asset`). `nil` when the key is absent or empty.
         public let factExtractionCoreAIAsset: String?
-
-        /// Absolute path to the CoreAI NuExtract tokenizer file
-        /// (`fact_extraction.coreai_tokenizer`). `nil` when the key is absent or empty.
         public let factExtractionCoreAITokenizer: String?
-
-        /// Model-version string baked into the recipe ID
-        /// (`fact_extraction.model_version`). `nil` when the key is absent or empty.
-        /// Changing this value clears bit-28 extraction debt estate-wide on the
-        /// next activation (a recipe-ID change triggers the LocusKit registry
-        /// transaction that resets the debt).
+        public let factExtractionCoreAIPrecision: String?
         public let factExtractionModelVersion: String?
-
-        /// Opt-in native qualification/extraction package manifest
-        /// (`fact_extraction.native_package`). `nil` when the key is absent or empty.
         public let factExtractionNativePackage: String?
 
         // MARK: Duty limits (`duties` object; GeniusLocusKit § DUTY_LIFECYCLE)
@@ -97,7 +73,7 @@ extension MootProductIdentity {
         /// `duties.fact_source_lease_seconds`: the per-source in-flight fence while a
         /// model call runs (default 120; it must exceed the extractor's request timeout).
         public let dutyFactSourceLeaseSeconds: Int
-        /// `duties.fact_extraction_cadence_seconds`: the resident's Signal 14 period (default 300).
+        /// `duties.fact_extraction_cadence_seconds`: the resident's Signal 14 period (default 3600).
         public let dutyFactExtractionCadenceSeconds: Int
         /// `duties.anomaly_sweep_chests`: containers scored per anomaly-sweep batch (default 8).
         public let dutyAnomalySweepChests: Int
@@ -105,8 +81,6 @@ extension MootProductIdentity {
         public let dutyChestRebinBatch: Int
 
         // MARK: The mootai child's limits (`mootai` object)
-        // MODELRUNTIMEKIT_SPEC § "The model worker program, mootai" describes
-        // the child; this library is where these defaults are stated.
 
         /// `mootai.idle_seconds`: seconds with nothing in flight before the
         /// mootai child exits (default 120).
@@ -114,9 +88,6 @@ extension MootProductIdentity {
         /// `mootai.maximum_requests`: answers after which the mootai child is
         /// recycled (default 256).
         public let mootaiMaximumRequests: Int
-        /// `mootai.load_timeout_seconds`: the watchdog for a load, and for a
-        /// request that has no deadline (default 600).
-        public let mootaiLoadTimeoutSeconds: Int
 
         /// Maximum expanded reference output bytes (`context_distill.reference_expansion_max_bytes`).
         public let contextDistillReferenceExpansionMaxBytes: Int
@@ -196,6 +167,7 @@ extension MootProductIdentity {
                     daemonStatsStore: nil,
                     factExtractionCoreAIAsset: nil,
                     factExtractionCoreAITokenizer: nil,
+                    factExtractionCoreAIPrecision: nil,
                     factExtractionModelVersion: nil,
                     modelsReleaseCatalogURL: defaultModelsReleaseCatalogURL)
             }
@@ -204,12 +176,12 @@ extension MootProductIdentity {
             // Treat an empty string the same as absent — a manually-cleared
             // value should not produce an empty path string downstream.
             let storeOrNil = statsStore.flatMap { $0.isEmpty ? nil : $0 }
-            // Parse fact_extraction sub-object: the four keys below, read by name;
-            // any other key in it is ignored.
             let factExtraction = root["fact_extraction"] as? [String: Any]
             let coreaiAsset = (factExtraction?["coreai_asset"] as? String)
                 .flatMap { $0.isEmpty ? nil : $0 }
             let coreaiTokenizer = (factExtraction?["coreai_tokenizer"] as? String)
+                .flatMap { $0.isEmpty ? nil : $0 }
+            let coreaiPrecision = (factExtraction?["coreai_precision"] as? String)
                 .flatMap { $0.isEmpty ? nil : $0 }
             let modelVersion = (factExtraction?["model_version"] as? String)
                 .flatMap { $0.isEmpty ? nil : $0 }
@@ -225,6 +197,7 @@ extension MootProductIdentity {
                 daemonStatsStore: storeOrNil,
                 factExtractionCoreAIAsset: coreaiAsset,
                 factExtractionCoreAITokenizer: coreaiTokenizer,
+                factExtractionCoreAIPrecision: coreaiPrecision,
                 factExtractionModelVersion: modelVersion,
                 factExtractionNativePackage: (factExtraction?["native_package"] as? String).flatMap { $0.isEmpty ? nil : $0 },
                 signalLog: (root["signal_log"] as? String).flatMap { $0.isEmpty ? nil : $0 },
@@ -235,141 +208,32 @@ extension MootProductIdentity {
                 dutyFactExtractionBatch: positiveIntegerOrDefault(duties?["fact_extraction_batch"], fallback: 16),
                 dutySubjectBackfillBatch: positiveIntegerOrDefault(duties?["subject_backfill_batch"], fallback: 32),
                 dutyFactSourceLeaseSeconds: positiveIntegerOrDefault(duties?["fact_source_lease_seconds"], fallback: 120),
-                dutyFactExtractionCadenceSeconds: positiveIntegerOrDefault(duties?["fact_extraction_cadence_seconds"], fallback: 300),
+                dutyFactExtractionCadenceSeconds: positiveIntegerOrDefault(duties?["fact_extraction_cadence_seconds"], fallback: 3600),
                 dutyAnomalySweepChests: positiveIntegerOrDefault(duties?["anomaly_sweep_chests"], fallback: 8),
                 dutyChestRebinBatch: positiveIntegerOrDefault(duties?["chest_rebin_batch"], fallback: 1),
                 mootaiIdleSeconds: positiveIntegerOrDefault(mootai?["idle_seconds"], fallback: 120),
-                mootaiMaximumRequests: positiveIntegerOrDefault(mootai?["maximum_requests"], fallback: 256),
-                mootaiLoadTimeoutSeconds: positiveIntegerOrDefault(mootai?["load_timeout_seconds"], fallback: 600))
+                mootaiMaximumRequests: positiveIntegerOrDefault(mootai?["maximum_requests"], fallback: 256))
         }
 
         // MARK: Writing
 
-        /// Write the default `config.json` into the configuration directory,
-        /// but only when `daemon.stats_store` is not already set. Idempotent: a
-        /// second call with the same or a user-chosen value leaves the file untouched.
-        ///
-        /// `mootx01 install` calls this to seed the file with the computed default
-        /// so operators can discover and edit it. `mootx01 upgrade` calls it too:
-        /// upgrade runs the install routine, whose first step seeds settings.
-        ///
-        /// The link chain of `config.json` is resolved first (see `resolvedWritePath`), and
-        /// the file at its end is what every read and the write in this call touch. A chain
-        /// that loops, holds more than 40 links, or cannot be examined (an unsearchable
-        /// directory, a non-directory path component), returns `false` before anything is
-        /// read or written.
-        ///
-        /// That resolved file is checked before anything else, and the call refuses without
-        /// writing when:
-        /// - it cannot be read, a directory included, or `ConfigJSONText.readable` refuses
-        ///   its text (an empty or whitespace-only file included);
-        /// - its top level is not a JSON object (readable text such as an array, a
-        ///   string, a number or `null`);
-        /// - its `daemon` value is present and is not a JSON object.
-        /// A refused file keeps every byte it had. The refusal comes before the
-        /// "already set" check, so a refused file that sets `daemon.stats_store` is
-        /// refused too: the seeder does not read a value out of a file it refuses.
-        ///
-        /// The write is atomic and lands on the resolved file: every link in the chain is
-        /// kept, and the replacement keeps that file's mode (see `replaceAtomically`). A
-        /// dangling link names the file the write creates, but its directory is not created,
-        /// so a missing directory fails the write and the call returns `false`. A failed
-        /// write leaves the file unchanged and no temporary file behind (SPEC I-8, B-14).
-        ///
-        /// - Parameters:
-        ///   - defaultStatsStorePath: The path to write when the key is absent.
-        ///   - configurationDirectory: Target directory (defaults to `Storage.configurationDirectory`).
-        /// - Returns: `true` when `daemon.stats_store` was already set, or when the
-        ///   file was written (a missing file, an object without `daemon`, or a
-        ///   `daemon` object without `stats_store`). `false` when the link chain loops
-        ///   or holds more than 40 links, when the path cannot be examined, when the file
-        ///   is refused as above, or when the write fails.
         @discardableResult
         public static func seedDefaultsIfAbsent(
             defaultStatsStorePath: String,
             configurationDirectory: URL = Storage.configurationDirectory
         ) -> Bool {
-            // The chain is resolved once, here. Every read below and the write at the end
-            // use this path, and the write does not resolve the chain again.
-            guard let target = try? resolvedConfigPath(in: configurationDirectory) else {
-                return false
-            }
-            let fm = FileManager.default
-            // Checks run before the "already set" short-circuit below, so a file the
-            // rule refuses is never reported as set. A missing file starts from an
-            // empty object.
-            var root: [String: Any] = [:]
-            if fm.fileExists(atPath: target) {
-                // An I/O error, or text the readability rule refuses, leaves the file
-                // as it is. The seeder cannot see the operator's content in that
-                // file, so writing over it would destroy that content.
-                guard let data = try? Data(contentsOf: URL(fileURLWithPath: target)), ConfigJSONText.readable(data) else {
-                    return false
-                }
-                // Readable text whose top level is not a JSON object is refused and
-                // kept as it is (B-14), so text the operator wrote is never overwritten.
-                guard let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                    return false
-                }
-                // A `daemon` value that is not an object is refused and kept as it is.
-                // A missing `daemon` key is fine: this call adds the object.
-                if let daemon = parsed["daemon"], !(daemon is [String: Any]) {
-                    return false
-                }
-                root = parsed
-            }
-            // Only now is the value read, from the same resolved file. A non-empty
-            // `daemon.stats_store` already in it makes this call a no-op.
-            if readSettings(from: URL(fileURLWithPath: target)).daemonStatsStore != nil {
-                return true
-            }
-            // Existing keys survive the JSONSerialization round trip. By this point
-            // `daemon` is either absent or an object, so this call only adds
-            // `stats_store` to it.
+            guard let config = try? readConfigRoot(in: configurationDirectory) else { return false }
+            if let daemon = config.root?["daemon"], !(daemon is [String: Any]) { return false }
+            if readSettings(from: URL(fileURLWithPath: config.target)).daemonStatsStore != nil { return true }
+            var root = config.root ?? [:]
             var daemon = root["daemon"] as? [String: Any] ?? [:]
             daemon["stats_store"] = defaultStatsStorePath
             root["daemon"] = daemon
-            // The seeder, like the writers, leaves `/` unescaped (SPEC B-20) so a path
-            // reads as written in config.json.
-            guard
-                let written = try? JSONSerialization.data(
-                    withJSONObject: root,
-                    options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-                )
-            else { return false }
-            // Ensure the configuration directory exists before writing. The directory of a
-            // resolved target is not created, so a dangling link into a missing one fails below.
-            try? fm.createDirectory(
-                at: configurationDirectory, withIntermediateDirectories: true
-            )
-            do {
-                try replaceAtomically(written, atResolvedPath: target)
-                return true
-            } catch {
-                return false
-            }
+            try? FileManager.default.createDirectory(at: configurationDirectory, withIntermediateDirectories: true)
+            return (try? encodeAndReplace(root, atResolvedPath: config.target)) != nil
         }
 
-        /// Replace the file at `target` with `data`, atomically, keeping the file's
-        /// permission bits. `target` is a resolved path (see `resolvedWritePath`): it names
-        /// the file the write lands on and is not followed as a link. The caller resolves
-        /// the chain once, before it reads the file, and passes the result here, so no
-        /// second resolution happens.
-        ///
-        /// Mode: an existing file keeps its permission bits exactly (`st_mode & 0o777`),
-        /// whatever the umask. A file that does not exist is created with the default
-        /// file mode for the umask.
-        ///
-        /// Atomicity: the data goes to a temporary sibling in `target`'s directory, so the
-        /// rename stays on one filesystem. The sibling is synced, closed, and renamed over
-        /// `target`. Any failure after the sibling exists removes it, and `target` keeps
-        /// its bytes.
-        ///
-        /// `Data.write(to:options:.atomic)` is not used: on macOS it replaces a symbolic
-        /// link with a regular file, which would sever a chain rather than write into its end.
-        ///
-        /// - Throws: a POSIX `NSError` whose file path names the step that failed.
-        private static func replaceAtomically(_ data: Data, atResolvedPath target: String) throws {
+        static func replaceAtomically(_ data: Data, atResolvedPath target: String) throws {
             let keptMode = try existingPermissions(target)
             let directory = (target as NSString).deletingLastPathComponent
             let name = (target as NSString).lastPathComponent
@@ -433,10 +297,7 @@ extension MootProductIdentity {
             return path
         }
 
-        /// The path that `config.json` in `configurationDirectory` resolves to. The seeder,
-        /// writer and remover use this path, following the chain once per call. An
-        /// unexaminable path, a loop, or more than 40 links throws (see `resolvedWritePath`).
-        private static func resolvedConfigPath(in configurationDirectory: URL) throws -> String {
+        static func resolvedConfigPath(in configurationDirectory: URL) throws -> String {
             try resolvedWritePath(configurationDirectory.appendingPathComponent(fileName))
         }
 
@@ -489,137 +350,18 @@ extension MootProductIdentity {
             NSError(domain: NSPOSIXErrorDomain, code: Int(code), userInfo: [NSFilePathErrorKey: path])
         }
 
-        /// Merge every `<section>.<key> = value` of `values` into `config.json`
-        /// in one write, preserving every other key, and write the file
-        /// atomically through any symbolic link (a temporary sibling, then a
-        /// rename over the file the link chain names; see `replaceAtomically`),
-        /// so either every value is written or the file is unchanged. A missing
-        /// file is created as `{}` first. A dangling link creates the file it names; that
-        /// file's directory is not created, so a missing directory fails the write.
-        ///
-        /// The link chain is resolved before anything is read, and the reads and the write
-        /// use the resolved path (see `resolvedWritePath`). A file that
-        /// `ConfigJSONText.readable` refuses is refused, and so is a file
-        /// whose root, or whose `section`, is not a JSON object. Each is refused and
-        /// kept as it is, so a write never discards what the operator wrote. `load`
-        /// reads a non-object root as `{}` and a non-object section as absent.
-        /// `mootx01 models install` writes the `fact_extraction.*` package keys
-        /// through it.
-        ///
-        /// - Throws: `WriteError` naming why the file was left unchanged:
-        ///   - `config.json is unreadable`: text the readability rule refuses, or a
-        ///     resolved path that is a directory;
-        ///   - `config.json is not a JSON object`: a root that is not an object;
-        ///   - `config.json <section> is not a JSON object`: a section that is not one;
-        ///   - `config.json could not be written: <reason>`: the link chain loops or holds
-        ///     more than 40 links, the path cannot be examined (an unsearchable directory
-        ///     or a non-directory component), or the write failed; the file and every link
-        ///     in its chain are unchanged, and no temporary file is left behind.
-        public static func writeValues(
-            _ values: [String: String],
-            inSection section: String,
-            configurationDirectory: URL = Storage.configurationDirectory
-        ) throws {
-            // The chain is resolved once, here. The reads below and the write use this path.
-            let target: String
-            do {
-                target = try resolvedConfigPath(in: configurationDirectory)
-            } catch {
-                throw WriteError("config.json could not be written: \(error.localizedDescription)")
-            }
-            var root: [String: Any] = [:]
-            if FileManager.default.fileExists(atPath: target) {
-                // The readability rule runs first, so text it refuses is unreadable whatever
-                // its shape. A lenient parse would read a repeated key or a trailing comma,
-                // so the shape check cannot stand in for the rule.
-                guard let data = try? Data(contentsOf: URL(fileURLWithPath: target)), ConfigJSONText.readable(data) else {
-                    throw WriteError("config.json is unreadable")
-                }
-                // Readable text whose top level is not an object is refused and kept as it is.
-                guard let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                    throw WriteError("config.json is not a JSON object")
-                }
-                root = parsed
-            }
-            var object: [String: Any] = [:]
-            if let existing = root[section] {
-                guard let parsed = existing as? [String: Any] else { throw WriteError("config.json \(section) is not a JSON object") }
-                object = parsed
-            }
-            object.merge(values) { _, new in new }
-            root[section] = object
-            // `.withoutEscapingSlashes` leaves `/` unescaped so paths read as written,
-            // as the Rust port does. The JSON value, not the bytes, is the cross-port
-            // contract (SPEC B-20, I-10).
-            guard let written = try? JSONSerialization.data(withJSONObject: root,
-                                                            options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else {
-                throw WriteError("config.json could not be encoded")
-            }
-            do {
-                try FileManager.default.createDirectory(at: configurationDirectory, withIntermediateDirectories: true)
-                try replaceAtomically(written, atResolvedPath: target)
-            } catch {
-                throw WriteError("config.json could not be written: \(error.localizedDescription)")
-            }
-        }
-
-        /// Remove every key of `keys` from `section` of `config.json` in one
-        /// atomic write through any symbolic link (a temporary sibling, then a
-        /// rename over the file the link chain names; see `replaceAtomically`),
-        /// preserving every other key; a section left empty is removed. A missing
-        /// file, a dangling link, a missing section or key is a no-op that writes
-        /// nothing. A path that cannot be examined is a failure, not a missing file.
-        /// The link chain is resolved before anything is read, and the reads and
-        /// the write use the resolved path (see `resolvedWritePath`). A file that
-        /// `ConfigJSONText.readable` refuses, and a file whose root or whose `section`
-        /// is not a JSON object, is refused and left unchanged, as `writeValues` refuses
-        /// it. The refusal comes before the key lookup, so it holds even when the key is
-        /// absent. `mootx01 upgrade` removes the preferences it moved into the estate
-        /// preferences table through it.
-        ///
-        /// - Throws: `WriteError` naming why the file was left unchanged:
-        ///   - `config.json is unreadable`: text the readability rule refuses, or a
-        ///     resolved path that is a directory;
-        ///   - `config.json is not a JSON object`: a root that is not an object;
-        ///   - `config.json <section> is not a JSON object`: a section that is not one;
-        ///   - `config.json could not be written: <reason>`: the link chain loops or holds
-        ///     more than 40 links, the path cannot be examined (an unsearchable directory
-        ///     or a non-directory component), or the write failed; the file and every link
-        ///     in its chain are unchanged, and no temporary file is left behind.
         public static func removeValues(
             _ keys: [String],
             fromSection section: String,
             configurationDirectory: URL = Storage.configurationDirectory
         ) throws {
-            // The chain is resolved once, here. The reads below and the write use this path.
-            let target: String
-            do {
-                target = try resolvedConfigPath(in: configurationDirectory)
-            } catch {
-                throw WriteError("config.json could not be written: \(error.localizedDescription)")
-            }
-            guard FileManager.default.fileExists(atPath: target) else { return }
-            // The readability rule runs first, then the root shape, as in `writeValues`.
-            guard let data = try? Data(contentsOf: URL(fileURLWithPath: target)), ConfigJSONText.readable(data) else {
-                throw WriteError("config.json is unreadable")
-            }
-            guard var root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                throw WriteError("config.json is not a JSON object")
-            }
-            guard let existing = root[section] else { return }
-            guard var object = existing as? [String: Any] else { throw WriteError("config.json \(section) is not a JSON object") }
+            let (target, existing) = try readConfigRoot(in: configurationDirectory)
+            guard var root = existing, let current = root[section] else { return }
+            guard var object = current as? [String: Any] else { throw WriteError("config.json \(section) is not a JSON object") }
             guard keys.contains(where: { object[$0] != nil }) else { return }
             for key in keys { object.removeValue(forKey: key) }
             if object.isEmpty { root.removeValue(forKey: section) } else { root[section] = object }
-            guard let written = try? JSONSerialization.data(withJSONObject: root,
-                                                            options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else {
-                throw WriteError("config.json could not be encoded")
-            }
-            do {
-                try replaceAtomically(written, atResolvedPath: target)
-            } catch {
-                throw WriteError("config.json could not be written: \(error.localizedDescription)")
-            }
+            try encodeAndReplace(root, atResolvedPath: target)
         }
 
         // JSON booleans, float literals (any number written with a fraction or
@@ -643,6 +385,7 @@ extension MootProductIdentity {
             daemonStatsStore: String?,
             factExtractionCoreAIAsset: String?,
             factExtractionCoreAITokenizer: String?,
+            factExtractionCoreAIPrecision: String?,
             factExtractionModelVersion: String?,
             factExtractionNativePackage: String? = nil,
             signalLog: String? = nil,
@@ -653,16 +396,16 @@ extension MootProductIdentity {
             dutyFactExtractionBatch: Int = 16,
             dutySubjectBackfillBatch: Int = 32,
             dutyFactSourceLeaseSeconds: Int = 120,
-            dutyFactExtractionCadenceSeconds: Int = 300,
+            dutyFactExtractionCadenceSeconds: Int = 3600,
             dutyAnomalySweepChests: Int = 8,
             dutyChestRebinBatch: Int = 1,
             mootaiIdleSeconds: Int = 120,
-            mootaiMaximumRequests: Int = 256,
-            mootaiLoadTimeoutSeconds: Int = 600
+            mootaiMaximumRequests: Int = 256
         ) {
             self.daemonStatsStore = daemonStatsStore
             self.factExtractionCoreAIAsset = factExtractionCoreAIAsset
             self.factExtractionCoreAITokenizer = factExtractionCoreAITokenizer
+            self.factExtractionCoreAIPrecision = factExtractionCoreAIPrecision
             self.factExtractionModelVersion = factExtractionModelVersion
             self.factExtractionNativePackage = factExtractionNativePackage
             self.signalLog = signalLog
@@ -678,7 +421,6 @@ extension MootProductIdentity {
             self.dutyChestRebinBatch = dutyChestRebinBatch
             self.mootaiIdleSeconds = mootaiIdleSeconds
             self.mootaiMaximumRequests = mootaiMaximumRequests
-            self.mootaiLoadTimeoutSeconds = mootaiLoadTimeoutSeconds
         }
     }
 }

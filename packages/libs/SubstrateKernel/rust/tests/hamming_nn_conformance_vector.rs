@@ -1,3 +1,4 @@
+// codechi:test rit
 //! HammingNN cross-port conformance on the shared harness vector.
 //!
 //! Source: docs/validation/substrate_math_performance/test-harness/vectors/hamming_nn.json

@@ -1,3 +1,4 @@
+// codechi:test zit
 // Pinned vectors (ADR-026).
 use substrate_ml::cohesion_roster::CohesionRoster;
 

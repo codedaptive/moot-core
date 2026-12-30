@@ -1,3 +1,4 @@
+// codechi:test rit
 // substrate_lib_telemetry_tests.rs
 //
 // Integration tests for SubstrateLib self-report telemetry.

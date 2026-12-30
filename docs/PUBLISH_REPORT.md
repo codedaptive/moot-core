@@ -2,7 +2,7 @@
 # Publish Report
 
 Venue: `moot-core`
-Source commit: `8c2f79240631437d40050dd0a45a9443931aba5c`
+Source commit: `d178a5af4da369be5ebf84c1d378e150a2e596cc`
 
 ## Loaded Packages
 
@@ -23,19 +23,14 @@ Removed internal audit files:
 - `packages/libs/ContextDistillLib/AGENTS_CHANGELOG.md`
 - `packages/libs/EngramLib/AGENTS.md`
 - `packages/libs/EngramLib/AGENTS_CHANGELOG.md`
-- `packages/libs/EngramLib/AGENT_HOWTO.md`
-- `packages/libs/EngramLib/SKILL.md`
 - `packages/libs/IntellectusLib/AGENTS.md`
 - `packages/libs/MootProductIdentity/AGENTS.md`
 - `packages/libs/MootProductIdentity/AGENTS_CHANGELOG.md`
 - `packages/libs/SubstrateKernel/AGENTS.md`
-- `packages/libs/SubstrateKernel/SKILL.md`
 - `packages/libs/SubstrateLib/AGENTS.md`
-- `packages/libs/SubstrateLib/SKILL.md`
 - `packages/libs/SubstrateML/AGENTS.md`
 - `packages/libs/SubstrateML/SKILL.md`
 - `packages/libs/SubstrateTypes/AGENTS.md`
-- `packages/libs/SubstrateTypes/SKILL.md`
 - `packages/libs/ContextDistillLib/CLAUDE.md`
 - `packages/libs/EngramLib/CLAUDE.md`
 
@@ -45,15 +40,13 @@ Removed internal/process comment lines:
 - `packages/libs/ContextDistillLib/rust/src/converter.rs`: 1 line(s)
 - `packages/libs/ContextDistillLib/rust/src/terms/is_query_stopword.rs`: 2 line(s)
 - `packages/libs/ContextDistillLib/rust/tests/learned_compression_join/vector_file.rs`: 1 line(s)
-- `packages/libs/EngramLib/README.md`: 3 line(s)
-- `packages/libs/EngramLib/docs/INTERFACE_DOCTRINE.md`: 1 line(s)
+- `packages/libs/EngramLib/README.md`: 2 line(s)
 - `packages/libs/IntellectusLib/Sources/IntellectusLib/RecentWindowSink.swift`: 4 line(s)
 - `packages/libs/IntellectusLib/Sources/IntellectusLib/StatsSink.swift`: 1 line(s)
 - `packages/libs/IntellectusLib/rust/src/lib.rs`: 1 line(s)
 - `packages/libs/IntellectusLib/rust/src/window.rs`: 2 line(s)
 - `packages/libs/IntellectusLib/rust/tests/intellectus_lib_tests.rs`: 1 line(s)
-- `packages/libs/SubstrateKernel/CHANGELOG.md`: 3 line(s)
-- `packages/libs/SubstrateKernel/README.md`: 3 line(s)
+- `packages/libs/SubstrateKernel/README.md`: 2 line(s)
 - `packages/libs/SubstrateKernel/Sources/SubstrateKernel/FloatVecOps.swift`: 1 line(s)
 - `packages/libs/SubstrateKernel/Tests/SubstrateKernelTests/HammingNNConformanceVectorTests.swift`: 1 line(s)
 - `packages/libs/SubstrateLib/README.md`: 2 line(s)

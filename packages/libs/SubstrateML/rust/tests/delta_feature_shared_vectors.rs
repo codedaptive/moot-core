@@ -1,3 +1,4 @@
+// codechi:test zit
 // delta_feature_shared_vectors.rs
 //
 // Shared-vector conformance for DeltaFeatureExtractor (SUBSTRATEML_SPEC § 5.24.2).

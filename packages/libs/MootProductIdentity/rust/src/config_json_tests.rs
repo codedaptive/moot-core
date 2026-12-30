@@ -1,3 +1,4 @@
+// codechi:test zut
 // config_json_tests.rs — the readability rule's vectors.
 //
 // This file is the body of the `tests` module of config_json.rs, wired by

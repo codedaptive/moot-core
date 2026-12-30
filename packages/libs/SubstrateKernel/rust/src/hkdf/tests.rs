@@ -1,3 +1,4 @@
+// codechi:test zit
 // hkdf/tests.rs: RFC 4231, RFC 5869 and grant-domain vectors for hmac and HKDF.
 
 use super::*;
@@ -155,4 +156,41 @@ fn grant_hkdf_scope_key_vector() {
         "fd23318310153a0ce2d588d1d226a612b45eec75e50d71515472eb333075d8e8",
         "grant-domain scope key must match cross-port (Swift) conformance vector"
     );
+}
+
+#[test]
+fn derive_key_with_byte_salt_rfc5869_vectors() {
+    let cases = [
+        (
+            "RFC 5869 A.1",
+            vec![0x0b; 22],
+            (0x00..=0x0c).collect::<Vec<u8>>(),
+            (0xf0..=0xf9).collect::<Vec<u8>>(),
+            42,
+            "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865",
+        ),
+        (
+            "RFC 5869 A.2",
+            (0x00..=0x4f).collect(),
+            (0x60..=0xaf).collect(),
+            (0xb0..=0xff).collect(),
+            82,
+            "b11e398dc80327a1c8e7f78c596a49344f012eda2d4efad8a050cc4c19afa97c59045a99cac7827271cb41c65e590e09da3275600c2f09b8367793a9aca3db71cc30c58179ec3e87c14c01d5c1f3434f1d87",
+        ),
+        (
+            "RFC 5869 A.3",
+            vec![0x0b; 22],
+            vec![],
+            vec![],
+            42,
+            "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8",
+        ),
+    ];
+    for (name, ikm, salt, info, length, expected) in cases {
+        assert_eq!(
+            derive_key_with_byte_salt(&ikm, &salt, &info, length),
+            unhex(expected),
+            "{name}"
+        );
+    }
 }

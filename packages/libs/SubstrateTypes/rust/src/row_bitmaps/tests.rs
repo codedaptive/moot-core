@@ -1,3 +1,4 @@
+// codechi:test zit
 // Over 150 lines: row_bitmaps's whole test module, kept in one file so test IDs stay row_bitmaps::tests::<name>.
 
 use super::*;

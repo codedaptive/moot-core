@@ -1,3 +1,4 @@
+// codechi:test zut
 // Included by #[path] from pbkdf2.rs.
 
 use super::block_indices;

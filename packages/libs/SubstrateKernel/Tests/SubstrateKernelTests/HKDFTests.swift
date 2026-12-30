@@ -182,3 +182,45 @@ struct HKDFTests {
         #expect(mac == expected, "HMAC-SHA256 TC6 must match RFC 4231 §4.7")
     }
 }
+
+extension HKDFTests {
+    @Test(arguments: [
+        ([UInt8](repeating: 0x0b, count: 22), [UInt8](0x00...0x0c), [UInt8](0xf0...0xf9), 42,
+         "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"),
+        ([UInt8](0x00..<0x50), [UInt8](0x60..<0xb0), [UInt8](0xb0...0xff), 82,
+         "b11e398dc80327a1c8e7f78c596a49344f012eda2d4efad8a050cc4c19afa97c59045a99cac7827271cb41c65e590e09da3275600c2f09b8367793a9aca3db71cc30c58179ec3e87c14c01d5c1f3434f1d87"),
+        ([UInt8](repeating: 0x0b, count: 22), [UInt8](), [UInt8](), 42,
+         "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8")
+    ])
+    func deriveKeyByteSaltRFC5869Vectors(
+        _ vector: (ikm: [UInt8], salt: [UInt8], info: [UInt8], length: Int, expected: String)
+    ) {
+        let derived = GrantHKDF.deriveKey(
+            inputKeyMaterial: vector.ikm, salt: vector.salt, info: vector.info, outputByteCount: vector.length
+        )
+        #expect(derived == unhex(vector.expected))
+    }
+
+    @Test(arguments: [
+        ("mootx01.grant.scope-key.v1", [UInt8](repeating: 0xAB, count: 32),
+         Array("scope|12345678-1234-1234-1234-123456789ABC".utf8), 32,
+         Optional("fd23318310153a0ce2d588d1d226a612b45eec75e50d71515472eb333075d8e8")),
+        (String(repeating: "a", count: 80), [UInt8](0x00..<0x50), [UInt8](0xb0...0xff), 82,
+         Optional<String>.none)
+    ])
+    func deriveKeyStringSaltMatchesByteSaltOverUTF8(
+        _ vector: (salt: String, ikm: [UInt8], info: [UInt8], length: Int, expected: String?)
+    ) {
+        let stringResult = GrantHKDF.deriveKey(
+            inputKeyMaterial: vector.ikm, salt: vector.salt, info: vector.info, outputByteCount: vector.length
+        )
+        let byteSalt: [UInt8] = Array(vector.salt.utf8)
+        let byteResult = GrantHKDF.deriveKey(
+            inputKeyMaterial: vector.ikm, salt: byteSalt, info: vector.info, outputByteCount: vector.length
+        )
+        #expect(stringResult == byteResult)
+        if let expected = vector.expected {
+            #expect(stringResult == unhex(expected))
+        }
+    }
+}

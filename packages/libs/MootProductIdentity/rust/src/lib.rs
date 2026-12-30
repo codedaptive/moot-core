@@ -60,25 +60,6 @@ pub mod queues;
 
 /// Product settings read from `config.json` at the root of the configuration
 /// directory.
-///
-/// Every key is optional. Shape:
-/// `{"daemon": {"stats_store": "<path>"},
-///   "fact_extraction": {"native_package": "<path>",
-///     "gguf": "<path>", "tokenizer": "<path>", "model_version": "<version>"},
-///   "context_distill": {"reference_expansion_max_bytes": <int>,
-///     "reference_expansion_max_ratio": <int>},
-///   "duties": {"fact_extraction_batch": <int>, "subject_backfill_batch": <int>,
-///     "fact_source_lease_seconds": <int>, "fact_extraction_cadence_seconds": <int>,
-///     "anomaly_sweep_chests": <int>, "chest_rebin_batch": <int>},
-///   "mootai": {"idle_seconds": <int>, "maximum_requests": <int>,
-///     "load_timeout_seconds": <int>},
-///   "signal_log": "<path>", "signal_log_run": "<run id>",
-///   "models": {"release_catalog": "<url>"}}`.
-/// A non-positive or non-integer value under `duties`, `context_distill` or
-/// `mootai` keeps the default. Unknown keys are ignored. Text the readability rule
-/// refuses (`config_json::is_readable`) reads as the defaults, and the writers and
-/// the seeder refuse to change such a file. All consumers load through this module
-/// so a single edit to `config.json` is reflected by every component.
 pub mod settings;
 
 /// Path helpers — pure computation over a caller-supplied configuration directory.

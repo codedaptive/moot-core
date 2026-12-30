@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The full atom pin against atoms-fixture-v22.json.
 
 use super::support::{find_original_for_drawer, load_atoms_fixture};

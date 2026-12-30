@@ -1,3 +1,4 @@
+// codechi:test zit
 // Over 150 lines: hyperplane's whole test module, kept in one file so test IDs stay hyperplane::tests::<name>.
 
 use super::*;

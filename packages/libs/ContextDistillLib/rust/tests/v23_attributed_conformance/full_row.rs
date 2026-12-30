@@ -1,3 +1,4 @@
+// codechi:test zut
 //! Full-row conformance on the debug7 v23.2 oracle bed.
 
 use super::support::run_v23_full_row_conformance;

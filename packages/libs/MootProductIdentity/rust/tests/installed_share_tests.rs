@@ -1,3 +1,4 @@
+// codechi:test zit
 // installed_share_tests.rs — the installed-share resolver's own rules.
 
 use moot_product_identity::installed_share::{install_dir, mootai_executable, share_dir};

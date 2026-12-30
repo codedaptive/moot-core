@@ -37,84 +37,10 @@
 //       survives the writers and the seeder.
 
 use moot_product_identity::{paths, settings, storage};
+use crate::scratch_dir::{read_config, tmp_dir, TempDir};
 use std::path::{Path, PathBuf};
 
 // ── helpers ──────────────────────────────────────────────────────────────────
-
-/// A scratch directory, removed when the guard drops, so a test leaves nothing
-/// behind even when an assertion panics. It dereferences to `Path` and implements
-/// `AsRef<Path>`, so it can be passed wherever a path is expected.
-struct TempDir(PathBuf);
-
-impl std::ops::Deref for TempDir {
-    type Target = Path;
-
-    fn deref(&self) -> &Path {
-        &self.0
-    }
-}
-
-impl AsRef<Path> for TempDir {
-    fn as_ref(&self) -> &Path {
-        &self.0
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        // A test may have made a subdirectory read-only, and its contents cannot be
-        // removed until it is writable again.
-        make_removable(&self.0);
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
-
-/// Creates a fresh scratch directory under the system temporary directory and
-/// returns its guard. The name is `com.mootx01.settings-tests-<label>-<pid>-<n>`:
-/// the process id and a counter that counts up within the process keep two tests
-/// from sharing a directory. A name that already exists, left by an earlier run
-/// whose process id has been reused, is skipped.
-fn tmp_dir(label: &str) -> TempDir {
-    use std::sync::atomic::{AtomicU64, Ordering};
-    static NEXT_NAME: AtomicU64 = AtomicU64::new(0);
-    loop {
-        let n = NEXT_NAME.fetch_add(1, Ordering::Relaxed);
-        let dir = std::env::temp_dir().join(format!(
-            "com.mootx01.settings-tests-{label}-{}-{n}",
-            std::process::id()
-        ));
-        match std::fs::create_dir(&dir) {
-            Ok(()) => return TempDir(dir),
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(error) => panic!("create scratch directory {}: {error}", dir.display()),
-        }
-    }
-}
-
-/// Gives `path`, and every directory under it, owner read, write and search
-/// permission, so `remove_dir_all` can empty a directory a test made read-only. A
-/// symbolic link is not followed: it is left alone, and so is whatever it names.
-#[cfg(unix)]
-fn make_removable(path: &Path) {
-    use std::os::unix::fs::PermissionsExt;
-    let Ok(metadata) = std::fs::symlink_metadata(path) else {
-        return;
-    };
-    if metadata.file_type().is_symlink() || !metadata.is_dir() {
-        return;
-    }
-    let mode = metadata.permissions().mode() | 0o700;
-    let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode));
-    if let Ok(entries) = std::fs::read_dir(path) {
-        for entry in entries.flatten() {
-            make_removable(&entry.path());
-        }
-    }
-}
-
-/// Non-unix targets have no permission bits to restore, so there is nothing to do.
-#[cfg(not(unix))]
-fn make_removable(_path: &Path) {}
 
 fn write_config(dir: &Path, json: &str) {
     std::fs::write(dir.join("config.json"), json).expect("write config.json");
@@ -123,12 +49,6 @@ fn write_config(dir: &Path, json: &str) {
 /// Writes raw bytes as `config.json`, for the vectors that are not UTF-8 text.
 fn write_bytes(dir: &Path, bytes: &[u8]) {
     std::fs::write(dir.join("config.json"), bytes).expect("write config.json");
-}
-
-/// Parses `config.json` after a write, so a test can check the keys it kept.
-fn read_config(dir: &Path) -> serde_json::Value {
-    let bytes = std::fs::read(dir.join("config.json")).expect("read config.json");
-    serde_json::from_slice(&bytes).expect("config.json must parse after the write")
 }
 
 /// Lists the file names in `dir`, sorted, so a test can assert exactly which files
@@ -195,21 +115,14 @@ const NON_OBJECT_TEXTS: [&str; 6] = ["[1,2]", "\"text\"", "42", "null", "", "  \
 
 // ── the mootai child's limits (`mootai.*`) ──────────────────────────────────
 
-/// A positive integer is read; zero, a bool, or a string keeps the default.
 #[test]
 fn mootai_limits_read_their_keys_and_keep_the_defaults_otherwise() {
     let dir = tmp_dir("mootai-limits");
     let defaults = settings::load(&dir);
-    assert_eq!(
-        (defaults.mootai_idle_seconds, defaults.mootai_maximum_requests, defaults.mootai_load_timeout_seconds),
-        (120, 256, 600)
-    );
+    assert_eq!((defaults.mootai_idle_seconds, defaults.mootai_maximum_requests), (120, 256));
     write_config(&dir, r#"{"mootai":{"idle_seconds":30,"maximum_requests":0,"load_timeout_seconds":true}}"#);
     let set = settings::load(&dir);
-    assert_eq!(
-        (set.mootai_idle_seconds, set.mootai_maximum_requests, set.mootai_load_timeout_seconds),
-        (30, 256, 600)
-    );
+    assert_eq!((set.mootai_idle_seconds, set.mootai_maximum_requests), (30, 256));
     write_config(&dir, r#"{"mootai":{"idle_seconds":"x"}}"#);
     assert_eq!(settings::load(&dir).mootai_idle_seconds, 120);
 }
@@ -2050,23 +1963,20 @@ fn v18_remove_values_refuses_a_link_through_a_file() {
 
 #[test]
 fn the_release_catalog_key_reads_its_default_and_writes_through_the_writer() {
-    let dir = std::env::temp_dir().join(format!("settings-catalog-{}-{}", std::process::id(),
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+    let base = tmp_dir("settings-catalog");
+    let dir = base.join("absent");
     assert_eq!(settings::load(&dir).models_release_catalog, settings::DEFAULT_MODELS_RELEASE_CATALOG);
-    settings::write_values(&dir, "models", &[("release_catalog".into(), "https://example.test/catalog.json".into())]).unwrap();
+    settings::write_values(&dir, "models", &[("release_catalog".into(), "https://example.test/catalog.json".to_owned())]).unwrap();
     assert_eq!(settings::load(&dir).models_release_catalog, "https://example.test/catalog.json");
-    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]
 fn write_values_merges_the_keys_in_one_write_and_refuses_a_file_that_is_not_an_object() {
-    let dir = std::env::temp_dir().join(format!("settings-writer-{}-{}", std::process::id(),
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-    std::fs::create_dir_all(&dir).unwrap();
+    let dir = tmp_dir("settings-writer");
     let config = dir.join("config.json");
     std::fs::write(&config, r#"{"daemon":{"stats_store":"/s"},"fact_extraction":{"gguf":"/g","x":7},"other":[1]}"#).unwrap();
-    settings::write_values(&dir, "fact_extraction", &[("selector_package".into(), "/p".into()), ("gguf".into(), "/h".into())]).unwrap();
-    let root: serde_json::Value = serde_json::from_slice(&std::fs::read(&config).unwrap()).unwrap();
+    settings::write_values(&dir, "fact_extraction", &[("selector_package".into(), "/p".to_owned()), ("gguf".into(), "/h".to_owned())]).unwrap();
+    let root = read_config(&dir);
     assert_eq!(root, serde_json::json!({"daemon":{"stats_store":"/s"},
         "fact_extraction":{"gguf":"/h","x":7,"selector_package":"/p"},"other":[1]}));
     for (corrupt, reason) in [
@@ -2075,30 +1985,27 @@ fn write_values_merges_the_keys_in_one_write_and_refuses_a_file_that_is_not_an_o
         (&br#"{"fact_extraction":"text"}"#[..], "config.json fact_extraction is not a JSON object"),
     ] {
         std::fs::write(&config, corrupt).unwrap();
-        let error = settings::write_values(&dir, "fact_extraction", &[("judge_package".into(), "/j".into()), ("gguf".into(), "/g".into())]).unwrap_err();
+        let error = settings::write_values(&dir, "fact_extraction", &[("judge_package".into(), "/j".to_owned()), ("gguf".into(), "/g".to_owned())]).unwrap_err();
         assert_eq!(error, reason);
         assert_eq!(std::fs::read(&config).unwrap(), corrupt, "a refused write leaves the file unchanged");
     }
     assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "no temporary file is left behind");
     // Paths are written unescaped (`/`, never `\/`), as serde_json's pretty writer leaves them (SPEC B-20).
     std::fs::write(&config, "{}").unwrap();
-    settings::write_values(&dir, "fact_extraction", &[("selector_package".into(), "/a/b".into())]).unwrap();
+    settings::write_values(&dir, "fact_extraction", &[("selector_package".into(), "/a/b".to_owned())]).unwrap();
     let raw = std::fs::read_to_string(&config).unwrap();
     assert!(raw.contains("\"/a/b\""), "B-20: a path is written with its slashes unescaped, got {raw}");
     assert!(!raw.contains("\\/"), "B-20: no path is written with an escaped slash, got {raw}");
-    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]
 fn remove_values_drops_the_keys_keeps_the_rest_and_refuses_a_file_that_is_not_an_object() {
-    let dir = std::env::temp_dir().join(format!("settings-remover-{}-{}", std::process::id(),
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-    std::fs::create_dir_all(&dir).unwrap();
+    let dir = tmp_dir("settings-remover");
     let config = dir.join("config.json");
     std::fs::write(&config, r#"{"daemon":{"stats_store":"/s"},"recall":{"effort":"high","candidate_pick":"legacy"},"fact_extraction":{"judge":"on","gguf":"/g"}}"#).unwrap();
     settings::remove_values(&dir, "recall", &["effort", "candidate_pick"]).unwrap();
     settings::remove_values(&dir, "fact_extraction", &["judge", "threshold_mode"]).unwrap();
-    let root: serde_json::Value = serde_json::from_slice(&std::fs::read(&config).unwrap()).unwrap();
+    let root = read_config(&dir);
     assert_eq!(root, serde_json::json!({"daemon":{"stats_store":"/s"},"fact_extraction":{"gguf":"/g"}}));
     // Nothing to remove (an absent section or key, or no file) writes nothing.
     let before = std::fs::read(&config).unwrap();
@@ -2121,26 +2028,21 @@ fn remove_values_drops_the_keys_keeps_the_rest_and_refuses_a_file_that_is_not_an
         assert_eq!(std::fs::read(&config).unwrap(), corrupt, "a refused removal leaves the file unchanged");
     }
     assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "no temporary file is left behind");
-    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]
 fn a_leftover_worker_executable_key_survives_the_writers_and_the_seeder() {
-    let dir = std::env::temp_dir().join(format!("settings-worker-key-{}-{}", std::process::id(),
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-    std::fs::create_dir_all(&dir).unwrap();
+    let dir = tmp_dir("settings-worker-key");
     let config = dir.join("config.json");
     std::fs::write(&config, r#"{"fact_extraction":{"worker_executable":"/opt/legacy/extract-worker","gguf":"/g","model_version":"v1"}}"#).unwrap();
-    settings::write_values(&dir, "fact_extraction", &[("gguf".into(), "/h".into())]).unwrap();
+    settings::write_values(&dir, "fact_extraction", &[("gguf".into(), "/h".to_owned())]).unwrap();
     settings::remove_values(&dir, "fact_extraction", &["model_version"]).unwrap();
     settings::seed_defaults_if_absent(&dir, "/s").unwrap();
-    let root: serde_json::Value = serde_json::from_slice(&std::fs::read(&config).unwrap()).unwrap();
+    let root = read_config(&dir);
     assert_eq!(root["fact_extraction"]["worker_executable"], "/opt/legacy/extract-worker");
     assert_eq!(root["fact_extraction"]["gguf"], "/h");
     assert!(root["fact_extraction"].get("model_version").is_none());
     assert_eq!(root["daemon"]["stats_store"], "/s");
-    assert_eq!(settings::load(&dir).fact_extraction_gguf.as_deref(), Some("/h"));
-    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 // ── the top-level signal_log keys (R-236) ───────────────────────────────────

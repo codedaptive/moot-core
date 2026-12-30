@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Equivalence: `substrate_kernel`'s `float_simhash_project`
 //! (scalar reference) reproduces `substrate_ml::float_simhash::project`
 //! bit-for-bit, via planes materialized by `float_simhash::planes`. This is the

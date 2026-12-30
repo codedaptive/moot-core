@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Conformance tests for ContextDistillLib.
 //!
 //! - The retired v22 converter identity is not accepted.

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Unit tests for the learned_evidence_compression module.
 
 use super::evidence_span::EvidenceSpan;

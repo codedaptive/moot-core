@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Oracle parity and exact partition, the oversized first group, and the zero-budget
 //! refusal.
 

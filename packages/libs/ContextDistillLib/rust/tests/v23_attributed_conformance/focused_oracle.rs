@@ -1,3 +1,4 @@
+// codechi:test zit
 //! The focused Python oracle case for peer-dialogue attributed prose.
 
 use super::support::mode;

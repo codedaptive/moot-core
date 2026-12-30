@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Trailer-search outcomes on long inputs: three non-matching shapes and one leftmost
 //! match.
 

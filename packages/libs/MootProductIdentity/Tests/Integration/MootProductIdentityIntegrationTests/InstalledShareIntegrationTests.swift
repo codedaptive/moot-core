@@ -3,19 +3,10 @@
 import Foundation
 import Testing
 @testable import MootProductIdentity
+import MootProductIdentityTestSupport
 
 @Suite("installed share, real files")
 struct InstalledShareIntegrationTests {
-    private func scratch(_ label: String) throws -> URL {
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("installed-share-\(label)-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        // Expected paths retain the canonical /private spelling on macOS too.
-        let canonical = try #require(realpath(url.path, nil))
-        defer { free(canonical) }
-        return URL(fileURLWithPath: String(cString: canonical))
-    }
-
     private func executable(_ url: URL) throws -> URL {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data("x".utf8).write(to: url)
@@ -37,13 +28,11 @@ struct InstalledShareIntegrationTests {
         #expect(actual == expected)
     }
 
-    /// A launcher link in another directory (the `~/.local/bin/mootx01` shape)
-    /// answers the placed binary's share, never the link's: a model planted
-    /// beside the link is not a candidate.
     @Test("a link to the placed binary answers the placed share")
     func aLinkToThePlacedBinaryAnswersThePlacedShare() throws {
-        let root = try scratch("link")
-        defer { try? FileManager.default.removeItem(at: root) }
+        let scratch = ScratchDirectories()
+        defer { scratch.removeAll() }
+        let root = try canonicalDirectory(in: scratch)
         let placed = try executable(root.appendingPathComponent("home/.mootx01/bin/mootx01"))
         let launcher = root.appendingPathComponent("home/.local/bin/mootx01")
         try FileManager.default.createDirectory(at: launcher.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -58,12 +47,11 @@ struct InstalledShareIntegrationTests {
         #expect(directories.last?.path == root.appendingPathComponent("home/.mootx01/share/mootx01/models/m").path)
     }
 
-    /// An executable inside an app bundle belongs to the directory holding the
-    /// bundle; any other executable to its own directory.
     @Test("a bundle executable belongs to the directory holding the bundle")
     func aBundleExecutableBelongsToTheDirectoryHoldingTheBundle() throws {
-        let root = try scratch("bundle")
-        defer { try? FileManager.default.removeItem(at: root) }
+        let scratch = ScratchDirectories()
+        defer { scratch.removeAll() }
+        let root = try canonicalDirectory(in: scratch)
         let cli = try executable(root.appendingPathComponent("bin/mootx01"))
         let bundled = try executable(root.appendingPathComponent("bin/Mootx01DaemonProvider.app/Contents/MacOS/Mootx01DaemonProvider"))
         let notABundle = try executable(root.appendingPathComponent("bin/Plain/Contents/MacOS/tool"))
@@ -74,15 +62,14 @@ struct InstalledShareIntegrationTests {
             == root.appendingPathComponent("share/mootx01/models").path)
         #expect(MootProductIdentity.InstalledShare.installDirectory(executableURL: notABundle).path
             == root.appendingPathComponent("bin/Plain/Contents/MacOS").path)
-        // The CLI and the daemon provider bundle start the same mootai, beside the CLI.
         #expect(MootProductIdentity.InstalledShare.mootaiExecutable(executableURL: cli).path == bin + "/mootai")
         #expect(MootProductIdentity.InstalledShare.mootaiExecutable(executableURL: bundled).path == bin + "/mootai")
     }
 
-    /// R-215: an existing relative input resolves its link before `..` folds, so `a/link/../x/mootx01` with `a/link` -> `b/sub` answers `b/x`.
     @Test func anExistingRelativeInputResolvesItsLinkBeforeFoldingDotDot() throws {
-        let root = try scratch("r215-link")
-        defer { try? FileManager.default.removeItem(at: root) }
+        let scratch = ScratchDirectories()
+        defer { scratch.removeAll() }
+        let root = try canonicalDirectory(in: scratch)
         try FileManager.default.createDirectory(at: root.appendingPathComponent("b/sub", isDirectory: true),
                                                 withIntermediateDirectories: true)
         _ = try executable(root.appendingPathComponent("b/x/mootx01"))
@@ -92,10 +79,7 @@ struct InstalledShareIntegrationTests {
                                                    withDestinationURL: root.appendingPathComponent("b/sub"))
         #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent("a/x").path))
 
-        // The relative spelling reaches `root` from the working directory, which is never changed.
-        let canonicalCwd = try #require(realpath(FileManager.default.currentDirectoryPath, nil))
-        defer { free(canonicalCwd) }
-        let depth = String(cString: canonicalCwd).split(separator: "/").count
+        let depth = try canonicalPath(FileManager.default.currentDirectoryPath).split(separator: "/").count
         let relative = String(repeating: "../", count: depth) + String(root.path.dropFirst()) + "/a/link/../x/mootx01"
         let input = URL(fileURLWithPath: relative)
         #expect(input.baseURL != nil)
@@ -103,10 +87,10 @@ struct InstalledShareIntegrationTests {
             == root.appendingPathComponent("b/x").path)
     }
 
-    /// R-215 items 2 and 3, Swift only (a URL base, which Rust's `&Path` lacks: R-235 item 4, first bullet): an existing absolute path in a URL with a base answers its canonical directory, links resolved before `..`.
     @Test func anExistingAbsoluteInputInAURLWithABaseAnswersItsCanonicalDirectory() throws {
-        let root = try scratch("r215-absolute")
-        defer { try? FileManager.default.removeItem(at: root) }
+        let scratch = ScratchDirectories()
+        defer { scratch.removeAll() }
+        let root = try canonicalDirectory(in: scratch)
         _ = try executable(root.appendingPathComponent("bin/mootx01"))
         _ = try executable(root.appendingPathComponent("b/x/mootx01"))
         try FileManager.default.createDirectory(at: root.appendingPathComponent("b/sub", isDirectory: true),

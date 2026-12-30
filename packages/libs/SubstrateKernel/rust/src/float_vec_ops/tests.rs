@@ -1,3 +1,4 @@
+// codechi:test zit
 // float_vec_ops/tests.rs: unit tests of the scalar float-vector ops.
 
 use super::*;

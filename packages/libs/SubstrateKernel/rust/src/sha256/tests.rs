@@ -1,3 +1,4 @@
+// codechi:test zit
 // sha256/tests.rs: NIST, padding-boundary and secure_zero unit tests.
 
 use super::*;

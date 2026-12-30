@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Unit tests for the digest module.
 
 use super::estimate_tokens::estimate_tokens;

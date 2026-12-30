@@ -1,3 +1,4 @@
+// codechi:test rit
 //! EngramLib Rust integration tests. Engrams are built with the substrate's
 //! constructors through the `Engram` alias (`Engram::new`, `Engram::ZERO`);
 //! EngramLib wraps neither. The tests cover Hamming distance (single and

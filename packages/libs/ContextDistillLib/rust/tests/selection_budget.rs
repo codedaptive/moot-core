@@ -1,3 +1,4 @@
+// codechi:test zit
 use context_distill_lib::selection::intent_span_selection_with_budget as select;
 
 #[test]

@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::*;
 // Kept whole past 300 lines: a split would change the kernel::tests::* test IDs (S-540).
 // ----- Dispatcher selection tests

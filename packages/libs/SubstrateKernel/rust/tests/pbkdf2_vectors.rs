@@ -1,3 +1,4 @@
+// codechi:test zit
 use substrate_kernel::pbkdf2;
 
 fn hex(bytes: &[u8]) -> String {

@@ -1,3 +1,4 @@
+// codechi:test zit
 //! Unit tests for the complete-content JSON transforms.
 
 use super::blocks::blocks;

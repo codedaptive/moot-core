@@ -1,3 +1,4 @@
+// codechi:test zut
 //! The speaker-label and score-tie rules match the vector file.
 
 use super::assert_rule_matches::assert_rule_matches;

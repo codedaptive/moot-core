@@ -1,3 +1,4 @@
+// codechi:test rit
 //! Float SimHash projection: canonical cross-port vectors and batch conformance.
 //!
 //! The Swift port checks the same table and the same batch rules; the two ports

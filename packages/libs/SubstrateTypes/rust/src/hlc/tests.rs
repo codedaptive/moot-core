@@ -1,3 +1,4 @@
+// codechi:test zit
 // Over 150 lines: hlc's whole test module, kept in one file so test IDs stay hlc::tests::<name>.
 
 use super::*;

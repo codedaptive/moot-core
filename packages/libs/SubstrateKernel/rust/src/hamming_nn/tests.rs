@@ -1,3 +1,4 @@
+// codechi:test rit
 // hamming_nn/tests.rs: unit tests of top_k and initial_heap_capacity.
 use super::*;
 use substrate_types::fingerprint256::Fingerprint256;

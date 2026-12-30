@@ -12,16 +12,9 @@ pub struct ProductSettings {
     /// `<config-dir>/moot-mgr/stats.sqlite` as the default.
     pub daemon_stats_store: Option<String>,
 
-    // ---- fact_extraction block (config.json top-level key) ----
-    // Four `fact_extraction.*` keys, each an optional string. An absent,
-    // empty or non-string value produces `None`, the same fail-quiet
-    // contract as `daemon_stats_store`. Other keys in the block are not read.
-
     /// Explicit native extraction package (`fact_extraction.native_package`).
     pub fact_extraction_native_package: Option<String>,
-    /// Absolute path to the GGUF model file
-    /// (`fact_extraction.gguf` in config.json).
-    pub fact_extraction_gguf: Option<String>,
+    pub fact_extraction_onnx_asset: Option<String>,
     /// Absolute path to the tokenizer file
     /// (`fact_extraction.tokenizer` in config.json).
     pub fact_extraction_tokenizer: Option<String>,
@@ -42,7 +35,7 @@ pub struct ProductSettings {
     /// `duties.fact_source_lease_seconds`: per-source in-flight fence while a
     /// model call runs (default 120; must exceed the extractor's request timeout).
     pub duty_fact_source_lease_seconds: u64,
-    /// `duties.fact_extraction_cadence_seconds`: the resident's Signal 14 period (default 300).
+    /// `duties.fact_extraction_cadence_seconds`: the resident's Signal 14 period (default 3600).
     pub duty_fact_extraction_cadence_seconds: u64,
     /// `duties.anomaly_sweep_chests`: containers scored per anomaly-sweep batch (default 8).
     pub duty_anomaly_sweep_chests: usize,
@@ -50,17 +43,12 @@ pub struct ProductSettings {
     pub duty_chest_rebin_batch: usize,
 
     // ---- mootai block: the mootai child's limits ----
-    // MODELRUNTIMEKIT_SPEC § "The model worker program, mootai" describes
-    // the child; this library is where these defaults are stated.
     /// `mootai.idle_seconds`: seconds with nothing in flight before the
     /// mootai child exits (default 120).
     pub mootai_idle_seconds: u64,
     /// `mootai.maximum_requests`: answers after which the mootai child is
     /// recycled (default 256).
     pub mootai_maximum_requests: u64,
-    /// `mootai.load_timeout_seconds`: the watchdog for a load, and for a
-    /// request that has no deadline (default 600).
-    pub mootai_load_timeout_seconds: u64,
 
     // ---- the top-level signal_log keys and the models block ----
     /// Absolute path of the recall signal log (`signal_log` in

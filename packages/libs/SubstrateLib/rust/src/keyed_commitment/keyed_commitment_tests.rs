@@ -1,3 +1,4 @@
+// codechi:test rit
 use super::*;
 use crate::merkle_hash;
 use substrate_types::hlc::HLC;

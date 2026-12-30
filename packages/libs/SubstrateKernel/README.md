@@ -55,7 +55,6 @@ Rust  (Cargo):     `{ path = "../../SubstrateKernel/rust" }`
 
 ```
 SubstrateKernel/
-├── CHANGELOG.md
 ├── Package.swift                          (Swift SPM)
 ├── README.md
 ├── Sources/SubstrateKernel/               (Swift sources, 38 files)
@@ -66,6 +65,8 @@ SubstrateKernel/
     ├── src/                               (12 files and 8 module folders; lib.rs declares the modules)
     └── tests/                             (14 files and `serial/`)
 ```
+
+The kit's changelog is `docs/reference/SUBSTRATEKERNEL_CHANGELOG.md`.
 
 ## Substrate end-state
 
